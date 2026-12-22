@@ -1,0 +1,47 @@
+schema: spec-driven
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+# Example:
+#   context: |
+#     Designs and tasks must cover Windows, macOS, and Linux
+#     Write all artifacts in Spanish
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
+
+context: |
+  - Application: Tablet and Pain Tracker web application for desktop Chrome on a Chromebook.
+  - Stack: Vite + React + TypeScript (React, React DOM, TypeScript, Vite, and related tooling/types).
+  - Architecture: Frontend-only SPA running in local browser runtime; no backend server, API, authentication, or external services.
+  - Persistence (Phase 1): Browser localStorage accessed strictly through a dedicated storage abstraction layer (e.g., src/storage/) so storage can be swapped later without touching UI components.
+  - Timestamps: Every medication definition, tablet dose log, and pain check-in record MUST include ISO date and time stamps.
+  
+rules:
+  proposal:
+    - Keep each proposal scoped to a single vertical slice while preserving the storage abstraction boundary.
+  specs:
+    - Include concrete acceptance scenarios for retrospective timestamps, rolling-window dose calculations, and pain auto-closing rules.
+  tasks:
+    - Include TypeScript type-checking (tsc --noEmit) and Vite build verification in every change.

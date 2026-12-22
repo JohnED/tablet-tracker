@@ -1,0 +1,52 @@
+# App Navigation Specification
+
+## Purpose
+
+Provide a consistent top-level navigation surface that shares a historical date selection across the tracker and gives users direct access to medication creation and backups.
+
+## Requirements
+
+### Requirement: Top navigation bar
+The system SHALL display a persistent top navigation bar containing the app identity, a historical date selector, an **Add Medication** button, and a **Back up now** button.
+
+#### Scenario: Navigation controls are visible
+- **WHEN** the app finishes loading
+- **THEN** the top navigation bar shows the app identity, date selector, **Add Medication** button, and **Back up now** button
+
+#### Scenario: Open medication creation from navigation
+- **WHEN** the user activates **Add Medication**
+- **THEN** the system opens the medication creation modal or drawer
+
+#### Scenario: Trigger a manual backup from navigation
+- **WHEN** the user activates **Back up now**
+- **THEN** the system starts a manual JSON backup download
+
+### Requirement: Historical date selection
+The system SHALL let the user choose a historical date using previous-day, next-day, today, and direct date-input controls. The selected date MUST default to today in the user's local timezone and MUST NOT be later than today.
+
+#### Scenario: Default to today
+- **WHEN** the app loads without a previously selected date
+- **THEN** the selected date is today
+
+#### Scenario: Move to a previous day
+- **WHEN** the user activates the previous-day control
+- **THEN** the selected date moves back one calendar day and the control's displayed date updates
+
+#### Scenario: Return to today
+- **WHEN** the user activates the today control
+- **THEN** the selected date becomes today
+
+#### Scenario: Prevent a future date
+- **WHEN** the user attempts to select a date later than today through the date input or next-day control
+- **THEN** the system keeps the selected date at today or earlier and does not move into the future
+
+### Requirement: Selected date stays in sync across views
+The system SHALL use one shared selected date for all date-based views. Changing the selected date MUST update the tablet log review, the 30-day tablet tracker, the pain check-in review, and the 30-day pain tracker together.
+
+#### Scenario: Change the selected date
+- **WHEN** the user selects a different historical date
+- **THEN** every date-based view updates to use that date in the same render cycle
+
+#### Scenario: Show the active date
+- **WHEN** a historical date is selected
+- **THEN** the navigation bar displays that date as the active date for the tracker

@@ -1,0 +1,287 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.panel {
+  width: min(520px, 100%);
+  height: 100%;
+  padding: 1.25rem;
+  overflow-y: auto;
+  background: var(--surface);
+  box-shadow: -10px 0 30px rgba(16, 24, 40, 0.18);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.title {
+  font-size: 1.3rem;
+  color: #163a33;
+}
+
+.subtitle {
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.closeButton {
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--muted);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.closeButton:hover {
+  background: #f3f6f9;
+}
+
+.form {
+  display: grid;
+  gap: 0.95rem;
+}
+
+.fieldset {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0.85rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.fieldRow {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.label {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.subLabel {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #3f4a57;
+}
+
+.input,
+.textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid #c8d5df;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.textarea {
+  min-height: 68px;
+  resize: vertical;
+}
+
+.input:focus,
+.textarea:focus,
+.closeButton:focus-visible,
+.cancelButton:focus-visible,
+.saveButton:focus-visible,
+.presetButton:focus-visible,
+.dayButton:focus-visible,
+.unitButton:focus-visible,
+.deleteButton:focus-visible,
+.confirmDeleteButton:focus-visible {
+  border-color: #4f9f8a;
+  outline: 2px solid #8bc8b8;
+  outline-offset: 1px;
+}
+
+.presetRow {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.presetButton,
+.dayButton,
+.unitButton {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: #3f4a57;
+  font-weight: 600;
+}
+
+.presetButton {
+  padding: 0.42rem 0.7rem;
+  font-size: 0.85rem;
+}
+
+.presetActive,
+.dayActive,
+.unitActive {
+  border-color: var(--primary);
+  background: #e8f3ef;
+  color: #195a4c;
+}
+
+.weekdayGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+
+.dayButton {
+  padding: 0.45rem 0.2rem;
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.durationRow {
+  display: flex;
+  gap: 0.45rem;
+  align-items: stretch;
+}
+
+.unitToggle {
+  display: inline-flex;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.unitButton {
+  padding: 0.45rem 0.65rem;
+  font-size: 0.84rem;
+}
+
+.help {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.error {
+  color: var(--danger);
+  font-size: 0.84rem;
+}
+
+.formError {
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #f7d4d1;
+  border-radius: 8px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+
+.deleteBox {
+  padding-top: 0.2rem;
+}
+
+.deleteButton {
+  border: 1px solid #f2cbc7;
+  border-radius: 8px;
+  padding: 0.55rem 0.85rem;
+  background: #fff;
+  color: var(--danger);
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.deleteButton:hover {
+  background: var(--danger-bg);
+}
+
+.confirmRow {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border: 1px solid #f2cbc7;
+  border-radius: 10px;
+  background: var(--danger-bg);
+}
+
+.confirmText {
+  color: var(--danger);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.confirmActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.45rem;
+}
+
+.confirmDeleteButton {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0.5rem 0.8rem;
+  background: var(--danger);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+
+.confirmDeleteButton:hover {
+  background: #912018;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-top: 0.35rem;
+}
+
+.cancelButton,
+.saveButton {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0.7rem 0.9rem;
+  font-weight: 700;
+}
+
+.cancelButton {
+  border-color: var(--border);
+  background: #fff;
+  color: #3f4a57;
+}
+
+.cancelButton:hover {
+  background: #f3f6f9;
+}
+
+.saveButton {
+  background: var(--primary);
+  color: #fff;
+}
+
+.saveButton:hover {
+  background: var(--primary-hover);
+}
+
+@media (min-width: 520px) {
+  .fieldRow {
+    grid-template-columns: 1fr 1fr;
+  }
+}

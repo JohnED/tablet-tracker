@@ -1,0 +1,354 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  cursor: grab;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+}
+
+.card:active {
+  cursor: grabbing;
+}
+
+.cardComplete {
+  border-color: #9ecfc0;
+  background: #f5fbf8;
+}
+
+.cardDragging {
+  opacity: 0.5;
+  box-shadow: 0 6px 18px rgba(16, 24, 40, 0.12);
+}
+
+.cardDropTarget {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px #8bc8b8;
+}
+
+.cardDropInvalid {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 2px #f5b5b0;
+}
+
+.topRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.headingGroup {
+  min-width: 0;
+  display: grid;
+  gap: 0.28rem;
+}
+
+.name {
+  margin: 0;
+  font-size: 0.98rem;
+  color: #163a33;
+  word-break: break-word;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+}
+
+.streakBadge,
+.bonusBadge,
+.movedBadge,
+.categoryBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.streakBadge {
+  background: #fff4e5;
+  color: #9a3412;
+}
+
+.bonusBadge {
+  background: #eaf1f8;
+  color: #284f7a;
+}
+
+.movedBadge {
+  background: #f3f0ff;
+  color: #5b21b6;
+}
+
+.categoryBadge {
+  background: #eef3f1;
+  color: #2f5b50;
+}
+
+.reorderButtons {
+  display: inline-flex;
+  gap: 0.2rem;
+  flex-shrink: 0;
+}
+
+.reorderButton {
+  width: 1.65rem;
+  height: 1.65rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  color: #3f4a57;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.reorderButton:hover:not(:disabled) {
+  background: #f0f5fa;
+  border-color: #b7c8d6;
+}
+
+.reorderButton:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.metaLine {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.targetSummary {
+  color: #1f3552;
+  font-size: 0.82rem;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.note {
+  color: #4b5563;
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.slotRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+}
+
+.slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.slotButton {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 2px solid #9ab0c1;
+  border-radius: 50%;
+  background: #fff;
+  color: #3f4a57;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.slotButton:hover {
+  border-color: var(--primary);
+  background: #f0f7f4;
+}
+
+.slotChecked {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fff;
+}
+
+.slotChecked:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.progressText {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: auto;
+  padding-top: 0.25rem;
+  border-top: 1px solid #edf1f5;
+}
+
+.actionButton,
+.editButton {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.28rem 0.5rem;
+  background: #fff;
+  color: #3f4a57;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.actionButton:hover,
+.editButton:hover {
+  background: #f0f5f4;
+}
+
+.editButton {
+  margin-left: auto;
+  color: #195a4c;
+  border-color: #c9e4db;
+  background: #f4faf7;
+}
+
+.popover {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.65rem;
+  border: 1px solid #d5e2eb;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  cursor: default;
+}
+
+.popoverTitle {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #1f3552;
+}
+
+.popoverRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.popoverGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+
+.popoverField {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.popoverLabel {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #3f4a57;
+}
+
+.input,
+.textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.38rem 0.45rem;
+  border: 1px solid #c8d5df;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 0.82rem;
+}
+
+.textarea {
+  resize: vertical;
+}
+
+.durationRow {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.unitToggle {
+  display: inline-flex;
+  gap: 0.2rem;
+  flex-shrink: 0;
+}
+
+.unitButton {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.3rem 0.45rem;
+  background: #fff;
+  color: #3f4a57;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.unitActive {
+  border-color: var(--primary);
+  background: #e8f3ef;
+  color: #195a4c;
+}
+
+.popoverActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.35rem;
+}
+
+.popoverSave,
+.popoverCancel {
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 0.36rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.popoverSave {
+  background: var(--primary);
+  color: #fff;
+}
+
+.popoverSave:hover {
+  background: var(--primary-hover);
+}
+
+.popoverCancel {
+  border-color: var(--border);
+  background: #fff;
+  color: #3f4a57;
+}
+
+.error {
+  color: var(--danger);
+  font-size: 0.78rem;
+}
+
+.reorderButton:focus-visible,
+.slotButton:focus-visible,
+.actionButton:focus-visible,
+.editButton:focus-visible,
+.popoverSave:focus-visible,
+.popoverCancel:focus-visible,
+.unitButton:focus-visible,
+.input:focus,
+.textarea:focus {
+  outline: 2px solid #8bc8b8;
+  outline-offset: 1px;
+}

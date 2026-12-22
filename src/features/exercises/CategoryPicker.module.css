@@ -1,0 +1,51 @@
+.wrapper {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.label {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.select,
+.input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid #c8d5df;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.select:focus,
+.input:focus,
+.addButton:focus-visible {
+  border-color: #4f9f8a;
+  outline: 2px solid #8bc8b8;
+  outline-offset: 1px;
+}
+
+.addRow {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.addButton {
+  flex-shrink: 0;
+  border: 1px solid #c9e4db;
+  border-radius: 8px;
+  padding: 0.55rem 0.8rem;
+  background: #e8f3ef;
+  color: #195a4c;
+  font-weight: 600;
+}
+
+.addButton:hover {
+  background: #dcece6;
+}
+
+.error {
+  color: var(--danger);
+  font-size: 0.84rem;
+}

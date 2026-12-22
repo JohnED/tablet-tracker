@@ -1,0 +1,92 @@
+# Spec Delta
+
+## MODIFIED Requirements
+
+### Requirement: User can record a tablet intake entry
+The system SHALL allow a user to record a tablet dose log by selecting a saved medication, entering the actual tablets taken, and supplying a date and time, with optional notes. The system MUST default actual tablets to the medication's tablets per dose, show the selected medication's dosage, and reject saving when the medication, actual tablets, or date and time is missing or invalid.
+
+#### Scenario: Save a valid tablet intake entry
+- **WHEN** the user selects a medication, provides a valid date and time and actual tablets taken, and submits the dose log
+- **THEN** the system saves the log with the medication, dosage, actual tablets, and date and time, and shows it in the tablet history for that date
+
+#### Scenario: Show dosage and default tablets on selection
+- **WHEN** the user selects a medication from the dropdown
+- **THEN** the system displays that medication's dosage and sets the actual tablets field to the medication's tablets per dose
+
+#### Scenario: Record a retrospective dose
+- **WHEN** the user selects a past date and time and submits a valid dose log
+- **THEN** the system saves the log with the supplied past date and time
+
+#### Scenario: Reject an incomplete tablet intake entry
+- **WHEN** the user attempts to submit a dose log without a medication, actual tablets, or a date and time
+- **THEN** the system does not save the log and shows a validation message indicating the missing information
+
+#### Scenario: Reject an invalid tablet count
+- **WHEN** the user enters zero, a negative number, or a non-numeric value for actual tablets taken
+- **THEN** the system does not save the log and shows a validation message for the tablet count
+
+### Requirement: User can review tablet intake history
+The system SHALL display saved tablet dose logs for the selected historical date in reverse-chronological order by entry date and time. Each displayed entry MUST show the date and time, medication name, dosage, actual tablets taken, and notes when notes were provided.
+
+#### Scenario: View saved tablet intake entries
+- **WHEN** the user views the tablet tracking section for a selected date after dose logs have been saved
+- **THEN** the system shows only that date's dose logs in reverse-chronological order with date and time, medication name, dosage, actual tablets, and any notes
+
+#### Scenario: No tablet intake entries saved
+- **WHEN** the user views the tablet tracking section for a selected date with no dose logs
+- **THEN** the system shows an empty-state message indicating no tablet dose logs were recorded for that date
+
+#### Scenario: Review an earlier day
+- **WHEN** the user selects an earlier historical date
+- **THEN** the tablet history replaces the current day's logs with the dose logs and timestamps for the selected date
+
+### Requirement: Tablet intake entries remain available on return
+The system SHALL keep saved tablet dose logs available when the user returns to the app later on the same browser and device.
+
+#### Scenario: Entries persist after reopening
+- **WHEN** a user saves a tablet dose log and later reopens the app on the same browser and device
+- **THEN** the previously saved dose log is shown in the tablet history for its date
+
+#### Scenario: Legacy entries remain reviewable
+- **WHEN** a user reopens the app after the medication-aware version is introduced and legacy tablet entries exist
+- **THEN** the system preserves those entries and shows them in the tablet history
+
+## ADDED Requirements
+
+### Requirement: Warn when a dose exceeds the rolling maximum
+When the user proposes a tablet dose, the system SHALL calculate the total tablets logged for the same medication in the rolling window of the medication's configured period ending at the proposed date and time, and SHALL show a warning indicator when that total would exceed the maximum tablets per period. The warning MUST state the medication, projected total, maximum, and period, and MUST NOT prevent saving.
+
+#### Scenario: Dose stays within the limit
+- **WHEN** the proposed tablets plus the medication's existing tablets in the rolling period do not exceed the maximum tablets per period
+- **THEN** the system does not show a dose-limit warning
+
+#### Scenario: Dose exceeds the limit
+- **WHEN** the proposed tablets plus the medication's existing tablets in the rolling period exceed the maximum tablets per period
+- **THEN** the system shows a warning identifying the medication, projected total, maximum, and period
+
+#### Scenario: Warning follows the chosen time
+- **WHEN** the user changes the dose date and time so that previously counted logs fall outside the rolling period
+- **THEN** the warning recalculates and disappears when the projected total no longer exceeds the maximum
+
+#### Scenario: Other medications are excluded
+- **WHEN** the rolling period contains dose logs for a different medication
+- **THEN** those logs do not contribute to the selected medication's projected total
+
+#### Scenario: Warning does not block saving
+- **WHEN** the dose exceeds the maximum and the user chooses to submit it
+- **THEN** the system saves the dose log and keeps the warning associated with the resulting entry visible in the review
+
+### Requirement: 30-day tablet tracker
+The system SHALL display a 30-day tablet tracker showing daily total tablets taken per medication for the 30 calendar days ending on the selected date. The tracker MUST update when the selected date changes and MUST show an empty state when the window contains no tablet logs.
+
+#### Scenario: Show daily totals per medication
+- **WHEN** the 30-day window contains dose logs for one or more medications
+- **THEN** the tracker shows each day in the window and the total tablets logged that day for each medication
+
+#### Scenario: Window follows the selected date
+- **WHEN** the user selects a different historical date
+- **THEN** the 30-day window shifts to end on the newly selected date and its daily totals recalculate
+
+#### Scenario: No logs in the window
+- **WHEN** the 30-day window contains no tablet dose logs
+- **THEN** the tracker shows an empty-state message for the window

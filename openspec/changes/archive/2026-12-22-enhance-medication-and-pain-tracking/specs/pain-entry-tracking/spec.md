@@ -1,0 +1,119 @@
+# Spec Delta
+
+## MODIFIED Requirements
+
+### Requirement: User can record a pain entry
+The system SHALL allow a user to record a pain check-in with a start date and time, a pain level from 1 to 10, an optional start note, and an optional end date and time with an optional end note. The start time MUST default to the current local time. The system MUST reject saving when the start time or pain level is missing or invalid, or when the end time is earlier than the start time.
+
+#### Scenario: Save a valid pain entry
+- **WHEN** the user selects a pain level from 1 to 10, keeps or edits the start date and time, optionally adds a start note, and submits without an end time
+- **THEN** the system saves the check-in as open and shows it in the pain history for its start date
+
+#### Scenario: Record a retrospective check-in
+- **WHEN** the user replaces the autopopulated start date and time with a past date and time and submits a valid check-in
+- **THEN** the system saves the check-in with the supplied past start time
+
+#### Scenario: Save a check-in with an end time
+- **WHEN** the user provides a valid start time, pain level, optional start note, and an end date and time at or after the start with an optional end note
+- **THEN** the system saves the check-in as closed with both notes and both timestamps
+
+#### Scenario: Reject an incomplete pain entry
+- **WHEN** the user attempts to submit a check-in without a start date and time or without a pain level
+- **THEN** the system does not save the check-in and shows a validation message indicating the missing information
+
+#### Scenario: Reject an end before the start
+- **WHEN** the user provides an end date and time earlier than the start date and time
+- **THEN** the system does not save the check-in and shows a validation message explaining that the end must be at or after the start
+
+### Requirement: User can review pain entry history
+The system SHALL display saved pain check-ins for the selected historical date in reverse-chronological order by start date and time. Each displayed entry MUST show the start date and time, pain level and its descriptive term, the start note when provided, the end date and time and end note when provided, and an open indicator when no end time exists.
+
+#### Scenario: View saved pain entries
+- **WHEN** the user views the pain section for a selected date after check-ins have been saved
+- **THEN** the system shows only that date's check-ins in reverse-chronological order with start time, pain level and term, and any notes
+
+#### Scenario: Distinguish open and closed check-ins
+- **WHEN** the selected date contains both open and closed check-ins
+- **THEN** each open check-in shows an open indicator and each closed check-in shows its end time and any end note
+
+#### Scenario: No pain entries saved
+- **WHEN** the user views the pain section for a selected date with no check-ins
+- **THEN** the system shows an empty-state message indicating no pain check-ins were recorded for that date
+
+### Requirement: Pain entries remain available on return
+The system SHALL keep saved pain check-ins available when the user returns to the app later on the same browser and device.
+
+#### Scenario: Entries persist after reopening
+- **WHEN** a user saves a pain check-in and later reopens the app on the same browser and device
+- **THEN** the previously saved check-in is shown in the pain history for its start date
+
+#### Scenario: Legacy pain entries remain reviewable
+- **WHEN** a user reopens the app after the 1–10 clinical check-in version is introduced and legacy pain entries exist
+- **THEN** the system preserves those entries as open check-ins with their original level and notes and shows them in the pain history
+
+## ADDED Requirements
+
+### Requirement: Clinical pain level labels
+For every pain level from 1 to 10, the system SHALL display the level's recognized descriptive term and a short description. Level 1 MUST use **Very Mild** and level 10 MUST use **Unimaginable / Unspeakable**.
+
+#### Scenario: Every level is labelled
+- **WHEN** the user opens the pain level control
+- **THEN** levels 1 through 10 each show a distinct term and short description, including Very Mild, Discomforting, Tolerable, Distressing, Very Distressing, Intense, Very Intense, Utterly Horrible, Excruciating, and Unimaginable / Unspeakable
+
+#### Scenario: Show the selected level's meaning
+- **WHEN** the user selects a pain level
+- **THEN** the system displays the selected level's descriptive term and short description next to the control
+
+#### Scenario: Show the term in history
+- **WHEN** a saved check-in is displayed
+- **THEN** the pain level is shown together with its descriptive term
+
+### Requirement: Automatically close open pain check-ins
+When a new pain check-in is saved, the system SHALL set the end time of each open check-in whose start time is earlier than the new start time and no more than 6 hours earlier to the new check-in's start time. Open check-ins more than 6 hours earlier and check-ins that already have an end time MUST remain unchanged.
+
+#### Scenario: Close a recent open check-in
+- **WHEN** the user saves a new check-in whose start time is 3 hours after an open check-in's start time
+- **THEN** the system sets the open check-in's end time to the new check-in's start time
+
+#### Scenario: Close at the 6-hour boundary
+- **WHEN** the user saves a new check-in whose start time is exactly 6 hours after an open check-in's start time
+- **THEN** the system sets the open check-in's end time to the new check-in's start time
+
+#### Scenario: Leave an older open check-in unchanged
+- **WHEN** the user saves a new check-in whose start time is more than 6 hours after an open check-in's start time
+- **THEN** the older check-in remains open
+
+#### Scenario: Do not close a later check-in from a retrospective entry
+- **WHEN** the user saves a new check-in whose start time is earlier than an open check-in's start time
+- **THEN** that later open check-in remains open
+
+#### Scenario: Close every qualifying open check-in
+- **WHEN** more than one open check-in starts within the 6 hours before the new check-in's start time
+- **THEN** the system sets each of their end times to the new check-in's start time
+
+#### Scenario: Keep closed check-ins unchanged
+- **WHEN** a check-in already has an end time
+- **THEN** saving a new check-in does not change that end time or its end note
+
+### Requirement: 30-day pain tracker
+The system SHALL display a 30-day pain tracker for the 30 calendar days ending on the selected date. For each day it MUST show the average pain level and a visually distinct marker for that day's maximum pain level. The tracker MUST update when the selected date changes and MUST show no value for days without check-ins.
+
+#### Scenario: Show daily average and maximum
+- **WHEN** a day in the 30-day window contains multiple check-ins with different pain levels
+- **THEN** the tracker shows that day's average pain level and a distinct marker at that day's maximum pain level
+
+#### Scenario: Round the daily average
+- **WHEN** a day's average pain level is not a whole number
+- **THEN** the tracker shows the average rounded to one decimal place
+
+#### Scenario: Single check-in shows equal average and maximum
+- **WHEN** a day contains one check-in
+- **THEN** the average and the distinct maximum marker both represent that check-in's pain level
+
+#### Scenario: Day without check-ins
+- **WHEN** a day in the 30-day window has no check-ins
+- **THEN** the tracker shows no pain value for that day
+
+#### Scenario: Tracker follows the selected date
+- **WHEN** the user selects a different historical date
+- **THEN** the 30-day pain window shifts to end on the newly selected date and recalculates each day's average and maximum

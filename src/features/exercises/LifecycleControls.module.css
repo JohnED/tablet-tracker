@@ -1,0 +1,142 @@
+.box {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-alt);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.heading {
+  font-size: 0.95rem;
+  color: #163a33;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.badgeActive {
+  background: #e8f3ef;
+  color: #195a4c;
+}
+
+.badgePaused {
+  background: #fff8ec;
+  color: #8a4b08;
+}
+
+.badgeEnded {
+  background: #eef2f6;
+  color: #475467;
+}
+
+.help {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.controls {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.pauseRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.dateField {
+  display: grid;
+  gap: 0.25rem;
+  flex: 1;
+  min-width: 150px;
+}
+
+.label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #3f4a57;
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid #c8d5df;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.input:focus,
+.primaryButton:focus-visible,
+.secondaryButton:focus-visible,
+.warnButton:focus-visible {
+  outline: 2px solid #8bc8b8;
+  outline-offset: 1px;
+}
+
+.actionRow {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.primaryButton,
+.secondaryButton,
+.warnButton {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0.55rem 0.8rem;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.primaryButton {
+  background: var(--primary);
+  color: #fff;
+}
+
+.primaryButton:hover {
+  background: var(--primary-hover);
+}
+
+.secondaryButton {
+  border-color: #f3d19b;
+  background: #fff8ec;
+  color: #8a4b08;
+}
+
+.secondaryButton:hover {
+  background: #feefc7;
+}
+
+.warnButton {
+  border-color: #d0d7de;
+  background: #fff;
+  color: #475467;
+}
+
+.warnButton:hover {
+  background: #f3f6f9;
+}
+
+.error {
+  color: var(--danger);
+  font-size: 0.84rem;
+}

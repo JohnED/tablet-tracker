@@ -1,0 +1,155 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.panel {
+  width: min(480px, 100%);
+  height: 100%;
+  padding: 1.25rem;
+  overflow-y: auto;
+  background: var(--surface);
+  box-shadow: -10px 0 30px rgba(16, 24, 40, 0.18);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.title {
+  font-size: 1.3rem;
+  color: #163a33;
+}
+
+.subtitle {
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.closeButton {
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--muted);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.closeButton:hover {
+  background: #f3f6f9;
+}
+
+.form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.fieldRow {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.label {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.input,
+.textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.65rem 0.7rem;
+  border: 1px solid #c8d5df;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+
+.input:focus,
+.textarea:focus,
+.closeButton:focus-visible,
+.cancelButton:focus-visible,
+.saveButton:focus-visible {
+  border-color: #4f9f8a;
+  outline: 2px solid #8bc8b8;
+  outline-offset: 1px;
+}
+
+.help {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.error {
+  color: var(--danger);
+  font-size: 0.84rem;
+}
+
+.formError {
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #f7d4d1;
+  border-radius: 8px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-top: 0.35rem;
+}
+
+.cancelButton,
+.saveButton {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0.7rem 0.9rem;
+  font-weight: 700;
+}
+
+.cancelButton {
+  border-color: var(--border);
+  background: #fff;
+  color: #3f4a57;
+}
+
+.cancelButton:hover {
+  background: #f3f6f9;
+}
+
+.saveButton {
+  background: var(--primary);
+  color: #fff;
+}
+
+.saveButton:hover {
+  background: var(--primary-hover);
+}
+
+@media (min-width: 560px) {
+  .fieldRow {
+    grid-template-columns: 1fr 1fr;
+  }
+}

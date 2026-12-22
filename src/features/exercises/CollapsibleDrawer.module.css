@@ -1,0 +1,65 @@
+.drawer {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-alt);
+  overflow: hidden;
+}
+
+.toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border: none;
+  background: transparent;
+  color: #1f3552;
+  font-weight: 600;
+  text-align: left;
+}
+
+.toggle:hover {
+  background: #f0f5f4;
+}
+
+.toggle:focus-visible {
+  outline: 2px solid #8bc8b8;
+  outline-offset: -2px;
+}
+
+.toggleLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.chevron {
+  width: 0.9rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.title {
+  font-size: 0.95rem;
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.55rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: #e6eef4;
+  color: #284f7a;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel {
+  border-top: 1px solid #e6ecef;
+  padding: 0.75rem 0.9rem;
+  background: #fff;
+}

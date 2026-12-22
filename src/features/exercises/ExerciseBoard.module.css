@@ -1,0 +1,192 @@
+.board {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.groupToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #1f3552;
+  cursor: pointer;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.groups {
+  display: grid;
+  gap: 1rem;
+}
+
+.group {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.groupHeading {
+  margin: 0;
+  font-size: 0.92rem;
+  color: #163a33;
+  border-bottom: 1px solid #e6ecef;
+  padding-bottom: 0.25rem;
+}
+
+.groupCount {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 959px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 679px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 439px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.noScheduled {
+  padding: 1rem;
+  border: 1px dashed #cfd9e2;
+  border-radius: 10px;
+  background: #fafcfd;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.emptyState {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  padding: 1.15rem;
+  border: 1px dashed #cfd9e2;
+  border-radius: 10px;
+  background: #fafcfd;
+}
+
+.emptyText {
+  color: var(--muted);
+  font-size: 0.92rem;
+  max-width: 58ch;
+}
+
+.emptyCta {
+  border: none;
+  border-radius: 8px;
+  padding: 0.65rem 0.95rem;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+.emptyCta:hover {
+  background: var(--primary-hover);
+}
+
+.drawers {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.drawerEmpty {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.drawerList {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.drawerItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #e6ecef;
+  border-radius: 8px;
+  background: var(--surface-alt);
+}
+
+.drawerInfo {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.drawerName {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #163a33;
+}
+
+.drawerMeta {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.drawerActions {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.drawerButton,
+.drawerPrimaryButton {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.drawerButton {
+  background: #fff;
+  color: #3f4a57;
+}
+
+.drawerButton:hover {
+  background: #f0f5fa;
+}
+
+.drawerPrimaryButton {
+  border-color: #c9e4db;
+  background: #e8f3ef;
+  color: #195a4c;
+}
+
+.drawerPrimaryButton:hover {
+  background: #dcece6;
+}

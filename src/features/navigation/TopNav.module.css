@@ -1,0 +1,158 @@
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.95);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+}
+
+.inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.brand {
+  margin-right: auto;
+  min-width: 180px;
+}
+
+.eyebrow {
+  display: inline-block;
+  margin-bottom: 0.2rem;
+  color: #2f6b5e;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: clamp(1.1rem, 2vw, 1.35rem);
+  line-height: 1.15;
+  color: #162b27;
+}
+
+.dateControls {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.dateLabel {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dateRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.iconButton,
+.todayButton {
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 8px;
+  padding: 0.45rem 0.6rem;
+  font-weight: 700;
+  color: #284f7a;
+}
+
+.iconButton {
+  min-width: 2.2rem;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.iconButton:hover:not(:disabled),
+.todayButton:hover:not(:disabled) {
+  background: #f0f5fa;
+}
+
+.iconButton:disabled,
+.todayButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dateInput {
+  min-width: 9.5rem;
+  padding: 0.45rem 0.5rem;
+  border: 1px solid #c8d5df;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.activeDate {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.primaryButton,
+.secondaryButton {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0.55rem 0.8rem;
+  font-weight: 700;
+}
+
+.primaryButton {
+  background: #2d5f96;
+  color: #fff;
+}
+
+.primaryButton:hover {
+  background: #244e7a;
+}
+
+.secondaryButton {
+  background: #e8f3ef;
+  color: #195a4c;
+  border-color: #c9e4db;
+}
+
+.secondaryButton:hover {
+  background: #dcece6;
+}
+
+.status {
+  flex-basis: 100%;
+  min-height: 1.1em;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.statusError {
+  color: var(--danger);
+}
+
+@media (max-width: 720px) {
+  .brand {
+    margin-right: 0;
+  }
+
+  .actions {
+    width: 100%;
+  }
+
+  .primaryButton,
+  .secondaryButton {
+    flex: 1 1 auto;
+  }
+}

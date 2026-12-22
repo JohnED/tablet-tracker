@@ -1,0 +1,58 @@
+# Daily Backup Specification
+
+## Purpose
+
+Protect local-only tracker data by producing downloadable JSON snapshots automatically each day and on demand.
+
+## Requirements
+
+### Requirement: Automatic noon backup
+While the app is open, the system SHALL automatically create and download a JSON backup at 12:00 PM in the user's local timezone and record the backup time. The system MUST NOT create another automatic backup for the same day's noon while the app remains open.
+
+#### Scenario: Download at noon
+- **WHEN** the local time reaches 12:00 PM while the app is open and no backup has been recorded for that noon
+- **THEN** the system downloads a JSON backup and records the backup time
+
+#### Scenario: Avoid a duplicate noon download
+- **WHEN** the app remains open past 12:00 PM after a backup was already recorded for that day's noon
+- **THEN** the system does not start another automatic noon backup
+
+### Requirement: Catch up on a missed noon backup
+When the app loads at or after 12:00 PM local time and no backup has been recorded since the most recent noon, the system SHALL immediately create and download a catch-up JSON backup and record it.
+
+#### Scenario: Catch up after a missed noon
+- **WHEN** the app loads at 3:00 PM and the last backup was recorded before 12:00 PM that day
+- **THEN** the system downloads a catch-up JSON backup and records the new backup time
+
+#### Scenario: No catch-up before noon
+- **WHEN** the app loads at 9:00 AM and no manual backup has been requested
+- **THEN** the system does not start an automatic backup
+
+#### Scenario: No catch-up after an on-time backup
+- **WHEN** the app loads at 1:00 PM and a backup was already recorded after 12:00 PM that day
+- **THEN** the system does not start another automatic backup
+
+### Requirement: Manual backup trigger
+The system SHALL let the user start a JSON backup at any time using the **Back up now** control.
+
+#### Scenario: Back up on demand
+- **WHEN** the user activates **Back up now**
+- **THEN** the system downloads a JSON backup regardless of the daily schedule
+
+### Requirement: Backup contents
+Each backup MUST be a JSON document containing a schema version, export timestamp, all medication definitions, all tablet dose logs, all pain check-ins, and the last recorded backup time.
+
+#### Scenario: Export all tracker data
+- **WHEN** a backup is created
+- **THEN** the JSON contains the schema version, export timestamp, every saved medication, every saved tablet dose log, every saved pain check-in, and the last backup time
+
+### Requirement: Backup file and failure handling
+The system SHALL name each backup file with the local backup date in the form `tablet-tracker-backup-YYYY-MM-DD.json`. If the download cannot be started, the system MUST show an error message and MUST NOT record that attempt as the last backup.
+
+#### Scenario: Use a dated file name
+- **WHEN** a backup is downloaded on 14 December 2026
+- **THEN** the file is named `tablet-tracker-backup-2026-12-14.json`
+
+#### Scenario: Report a failed backup
+- **WHEN** the system cannot start the backup download
+- **THEN** it shows an error message and leaves the last recorded backup time unchanged
