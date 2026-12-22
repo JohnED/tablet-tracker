@@ -1,10 +1,14 @@
 import { createId } from '../domain/entries';
 import type { EntryRepository } from './entryRepository';
+import { clearStorageIssue, reportStorageIssue } from './storageDiagnostics';
 
 type WithId = { id: string };
 
+const ISO_DATE_TIME_PATTERN =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?(Z|[+-]\d{2}:\d{2})$/;
+
 export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 export function isNonEmptyString(value: unknown): value is string {
@@ -16,7 +20,11 @@ export function isOptionalString(value: unknown): value is string | undefined {
 }
 
 export function isIsoDateString(value: unknown): value is string {
-  return isNonEmptyString(value) && !Number.isNaN(new Date(value).getTime());
+  return (
+    typeof value === 'string' &&
+    ISO_DATE_TIME_PATTERN.test(value) &&
+    !Number.isNaN(new Date(value).getTime())
+  );
 }
 
 export function isOptionalIsoDateString(value: unknown): value is string | undefined {
@@ -43,13 +51,82 @@ export function hasStringId(value: unknown): value is Record<string, unknown> & 
   return isRecord(value) && isNonEmptyString(value.id);
 }
 
-function safeParseArray(raw: string | null): unknown[] {
-  if (!raw) return [];
+function cloneFallback<T>(value: T): T {
+  if (typeof structuredClone === 'function') {
+    return structuredClone(value);
+  }
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
+function describeStorageError(error: unknown): string {
+  if (error instanceof DOMException && error.name === 'QuotaExceededError') {
+    return 'Browser storage is full. Export a backup and clear old entries before saving.';
+  }
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+  return 'Browser storage could not be accessed.';
+}
+
+function safeReadRaw(storageKey: string): { raw: string | null; failed: boolean } {
+  if (typeof localStorage === 'undefined') return { raw: null, failed: false };
   try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    const raw = localStorage.getItem(storageKey);
+    clearStorageIssue(storageKey, 'read');
+    return { raw, failed: false };
+  } catch (error) {
+    reportStorageIssue({
+      key: storageKey,
+      kind: 'read',
+      message: `Could not read ${storageKey}: ${describeStorageError(error)}`,
+    });
+    return { raw: null, failed: true };
+  }
+}
+
+function safeWriteRaw(storageKey: string, serialized: string): boolean {
+  if (typeof localStorage === 'undefined') return true;
+  try {
+    localStorage.setItem(storageKey, serialized);
+    clearStorageIssue(storageKey, 'write');
+    return true;
+  } catch (error) {
+    reportStorageIssue({
+      key: storageKey,
+      kind: 'write',
+      message: `Could not save ${storageKey}: ${describeStorageError(error)}`,
+    });
+    return false;
+  }
+}
+
+function parseRawArray(
+  storageKey: string,
+  raw: string | null,
+): { items: unknown[]; rawUnparseable: boolean } {
+  if (!raw) {
+    clearStorageIssue(storageKey, 'corrupt');
+    return { items: [], rawUnparseable: false };
+  }
+
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      reportStorageIssue({
+        key: storageKey,
+        kind: 'corrupt',
+        message: `Stored data in ${storageKey} is not a list; original data was preserved for safety.`,
+      });
+      return { items: [], rawUnparseable: true };
+    }
+    return { items: parsed, rawUnparseable: false };
   } catch {
-    return [];
+    reportStorageIssue({
+      key: storageKey,
+      kind: 'corrupt',
+      message: `Stored data in ${storageKey} could not be parsed; original data was preserved for safety.`,
+    });
+    return { items: [], rawUnparseable: true };
   }
 }
 
@@ -64,58 +141,149 @@ export class LocalStorageEntryRepository<T extends WithId, TNew = Omit<T, 'id'>>
     this.validate = validate;
   }
 
+  isValid(value: unknown): value is T {
+    return this.validate(value);
+  }
+
   list(): T[] {
-    if (typeof localStorage === 'undefined') return [];
-    const items = safeParseArray(localStorage.getItem(this.storageKey));
-    return items.filter(this.validate);
+    return this.readPartitioned().valid;
   }
 
   add(entry: TNew): T {
     const next = { ...(entry as object), id: createId() } as T;
-    const updated = [...this.list(), next];
-    this.write(updated);
+    const { valid, unknown, rawUnparseable, raw } = this.readPartitioned();
+    if (rawUnparseable && raw) {
+      this.preserveCorruptRaw(raw);
+    }
+    this.writeEntries([...valid, next], unknown);
     return next;
   }
 
   update(id: string, changes: Partial<TNew>): T | undefined {
-    const current = this.list();
-    const index = current.findIndex((entry) => entry.id === id);
+    const { valid, unknown, rawUnparseable, raw } = this.readPartitioned();
+    const index = valid.findIndex((entry) => entry.id === id);
     if (index === -1) return undefined;
 
-    const updated = { ...current[index], ...(changes as object), id } as T;
-    const next = [...current];
+    const updated = { ...valid[index], ...(changes as object), id } as T;
+    const next = [...valid];
     next[index] = updated;
-    this.write(next);
+    if (rawUnparseable && raw) {
+      this.preserveCorruptRaw(raw);
+    }
+    this.writeEntries(next, unknown);
     return updated;
   }
 
+  updateMany(updates: Array<{ id: string; changes: Partial<TNew> }>): T[] {
+    if (updates.length === 0) return [];
+    const { valid, unknown, rawUnparseable, raw } = this.readPartitioned();
+    const patchById = new Map(updates.map((item) => [item.id, item.changes]));
+    const updatedRecords: T[] = [];
+
+    const next = valid.map((entry) => {
+      const changes = patchById.get(entry.id);
+      if (!changes) return entry;
+      const updated = { ...entry, ...(changes as object), id: entry.id } as T;
+      updatedRecords.push(updated);
+      return updated;
+    });
+
+    if (updatedRecords.length === 0) return [];
+    if (rawUnparseable && raw) {
+      this.preserveCorruptRaw(raw);
+    }
+    this.writeEntries(next, unknown);
+    return updatedRecords;
+  }
+
   remove(id: string): boolean {
-    const current = this.list();
-    const next = current.filter((entry) => entry.id !== id);
-    if (next.length === current.length) return false;
-    this.write(next);
+    const { valid, unknown, rawUnparseable, raw } = this.readPartitioned();
+    const next = valid.filter((entry) => entry.id !== id);
+    if (next.length === valid.length) return false;
+    if (rawUnparseable && raw) {
+      this.preserveCorruptRaw(raw);
+    }
+    this.writeEntries(next, unknown);
     return true;
   }
 
-  replaceAll(entries: T[]): void {
-    const valid = entries.filter(this.validate);
-    this.write(valid);
+  replaceAll(entries: T[], options?: { preserveUnknown?: boolean }): void {
+    const preserveUnknown = options?.preserveUnknown ?? true;
+    const validNext = entries.filter(this.validate);
+    if (preserveUnknown) {
+      const { unknown, rawUnparseable, raw } = this.readPartitioned();
+      if (rawUnparseable && raw) {
+        this.preserveCorruptRaw(raw);
+      }
+      this.writeEntries(validNext, unknown);
+      return;
+    }
+    clearStorageIssue(this.storageKey, 'corrupt');
+    safeWriteRaw(this.storageKey, JSON.stringify(validNext));
   }
 
   importMany(entries: T[]): void {
-    const merged = new Map(this.list().map((entry) => [entry.id, entry]));
+    const { valid, unknown, rawUnparseable, raw } = this.readPartitioned();
+    const merged = new Map(valid.map((entry) => [entry.id, entry]));
     for (const entry of entries) {
       if (this.validate(entry) && !merged.has(entry.id)) {
         merged.set(entry.id, entry);
       }
     }
-    this.write([...merged.values()]);
+    if (rawUnparseable && raw) {
+      this.preserveCorruptRaw(raw);
+    }
+    this.writeEntries([...merged.values()], unknown);
   }
 
-  private write(entries: T[]): void {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(this.storageKey, JSON.stringify(entries));
+  private readPartitioned(): {
+    valid: T[];
+    unknown: unknown[];
+    rawUnparseable: boolean;
+    raw: string | null;
+  } {
+    const { raw, failed } = safeReadRaw(this.storageKey);
+    if (failed) {
+      return { valid: [], unknown: [], rawUnparseable: false, raw: null };
     }
+    const { items, rawUnparseable } = parseRawArray(this.storageKey, raw);
+    if (rawUnparseable) {
+      return { valid: [], unknown: [], rawUnparseable: true, raw };
+    }
+
+    const valid: T[] = [];
+    const unknown: unknown[] = [];
+    for (const item of items) {
+      if (this.validate(item)) {
+        valid.push(item);
+      } else {
+        unknown.push(item);
+      }
+    }
+
+    if (unknown.length > 0) {
+      reportStorageIssue({
+        key: this.storageKey,
+        kind: 'corrupt',
+        skippedCount: unknown.length,
+        message: `${unknown.length} unrecognised ${
+          unknown.length === 1 ? 'record was' : 'records were'
+        } skipped in ${this.storageKey} and kept safely untouched.`,
+      });
+    } else {
+      clearStorageIssue(this.storageKey, 'corrupt');
+    }
+
+    return { valid, unknown, rawUnparseable: false, raw };
+  }
+
+  private preserveCorruptRaw(raw: string): void {
+    safeWriteRaw(`${this.storageKey}.corruptBackup`, raw);
+  }
+
+  private writeEntries(validEntries: T[], unknownEntries: unknown[]): boolean {
+    const combined = unknownEntries.length > 0 ? [...validEntries, ...unknownEntries] : validEntries;
+    return safeWriteRaw(this.storageKey, JSON.stringify(combined));
   }
 }
 
@@ -130,21 +298,39 @@ export class LocalStorageJsonStore<T> {
     this.fallback = fallback;
   }
 
+  isValid(value: unknown): value is T {
+    return this.validate(value);
+  }
+
   read(): T {
-    if (typeof localStorage === 'undefined') return this.fallback;
-    const raw = localStorage.getItem(this.storageKey);
-    if (!raw) return this.fallback;
+    const { raw, failed } = safeReadRaw(this.storageKey);
+    if (failed || !raw) {
+      return cloneFallback(this.fallback);
+    }
     try {
       const parsed: unknown = JSON.parse(raw);
-      return this.validate(parsed) ? parsed : this.fallback;
+      if (this.validate(parsed)) {
+        clearStorageIssue(this.storageKey, 'corrupt');
+        return parsed;
+      }
+      reportStorageIssue({
+        key: this.storageKey,
+        kind: 'corrupt',
+        message: `Stored data in ${this.storageKey} did not match expected format; defaults were shown instead.`,
+      });
+      return cloneFallback(this.fallback);
     } catch {
-      return this.fallback;
+      reportStorageIssue({
+        key: this.storageKey,
+        kind: 'corrupt',
+        message: `Stored data in ${this.storageKey} could not be parsed; defaults were shown instead.`,
+      });
+      return cloneFallback(this.fallback);
     }
   }
 
-  write(value: T): void {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(this.storageKey, JSON.stringify(value));
-    }
+  write(value: T): boolean {
+    clearStorageIssue(this.storageKey, 'corrupt');
+    return safeWriteRaw(this.storageKey, JSON.stringify(value));
   }
 }

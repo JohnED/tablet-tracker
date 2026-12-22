@@ -8,18 +8,18 @@ import {
   LocalStorageEntryRepository,
 } from './localStorageRepository';
 
-function isMedication(value: unknown): value is Medication {
+export function isMedication(value: unknown): value is Medication {
   if (!hasStringId(value)) return false;
-  const v = value as Record<string, unknown>;
   return (
-    isNonEmptyString(v.name) &&
-    isNonEmptyString(v.dosage) &&
-    isNonEmptyString(v.schedule) &&
-    isPositiveNumber(v.tabletsPerDose) &&
-    isPositiveNumber(v.maxTabletsPerPeriod) &&
-    isPositiveInteger(v.periodHours) &&
-    isIsoDateString(v.createdAt) &&
-    isIsoDateString(v.updatedAt)
+    isNonEmptyString(value.name) &&
+    isNonEmptyString(value.dosage) &&
+    isNonEmptyString(value.schedule) &&
+    isPositiveNumber(value.tabletsPerDose) &&
+    isPositiveNumber(value.maxTabletsPerPeriod) &&
+    value.maxTabletsPerPeriod >= value.tabletsPerDose &&
+    isPositiveInteger(value.periodHours) &&
+    isIsoDateString(value.createdAt) &&
+    isIsoDateString(value.updatedAt)
   );
 }
 

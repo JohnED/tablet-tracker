@@ -13,11 +13,14 @@ import {
 } from './localStorageRepository';
 
 function isWeekdayArray(value: unknown): value is number[] {
-  return (
-    Array.isArray(value) &&
-    value.length > 0 &&
-    value.every((day) => typeof day === 'number' && Number.isInteger(day) && day >= 0 && day <= 6)
-  );
+  if (
+    !Array.isArray(value) ||
+    value.length === 0 ||
+    !value.every((day) => typeof day === 'number' && Number.isInteger(day) && day >= 0 && day <= 6)
+  ) {
+    return false;
+  }
+  return new Set(value).size === value.length;
 }
 
 function isInactivePeriod(value: unknown): value is InactivePeriod {
@@ -36,26 +39,25 @@ function isTargetChange(value: unknown): value is TargetChange {
 
 export function isExercise(value: unknown): value is Exercise {
   if (!hasStringId(value)) return false;
-  const v = value as Record<string, unknown>;
   return (
-    isNonEmptyString(v.name) &&
-    isPositiveInteger(v.targetPerDay) &&
-    isWeekdayArray(v.weekdays) &&
-    isDateKey(v.startDate) &&
-    isOptionalString(v.category) &&
-    isOptionalString(v.note) &&
-    (v.sets === undefined || isPositiveInteger(v.sets)) &&
-    (v.repetitions === undefined || isPositiveInteger(v.repetitions)) &&
-    (v.durationSeconds === undefined || isPositiveNumber(v.durationSeconds)) &&
-    (v.durationUnit === undefined || isDurationUnit(v.durationUnit)) &&
-    (v.restSeconds === undefined || isNonNegativeNumber(v.restSeconds)) &&
-    isOptionalString(v.resistance) &&
-    (v.inactivePeriods === undefined ||
-      (Array.isArray(v.inactivePeriods) && v.inactivePeriods.every(isInactivePeriod))) &&
-    (v.targetHistory === undefined ||
-      (Array.isArray(v.targetHistory) && v.targetHistory.every(isTargetChange))) &&
-    isIsoDateString(v.createdAt) &&
-    isIsoDateString(v.updatedAt)
+    isNonEmptyString(value.name) &&
+    isPositiveInteger(value.targetPerDay) &&
+    isWeekdayArray(value.weekdays) &&
+    isDateKey(value.startDate) &&
+    isOptionalString(value.category) &&
+    isOptionalString(value.note) &&
+    (value.sets === undefined || isPositiveInteger(value.sets)) &&
+    (value.repetitions === undefined || isPositiveInteger(value.repetitions)) &&
+    (value.durationSeconds === undefined || isPositiveNumber(value.durationSeconds)) &&
+    (value.durationUnit === undefined || isDurationUnit(value.durationUnit)) &&
+    (value.restSeconds === undefined || isNonNegativeNumber(value.restSeconds)) &&
+    isOptionalString(value.resistance) &&
+    (value.inactivePeriods === undefined ||
+      (Array.isArray(value.inactivePeriods) && value.inactivePeriods.every(isInactivePeriod))) &&
+    (value.targetHistory === undefined ||
+      (Array.isArray(value.targetHistory) && value.targetHistory.every(isTargetChange))) &&
+    isIsoDateString(value.createdAt) &&
+    isIsoDateString(value.updatedAt)
   );
 }
 

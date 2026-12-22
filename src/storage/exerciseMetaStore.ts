@@ -13,13 +13,23 @@ function isDateOverride(value: unknown): value is DateOverride {
   );
 }
 
+function isOverrideKey(key: string): boolean {
+  const separator = key.lastIndexOf(':');
+  return separator > 0 && isDateKey(key.slice(separator + 1));
+}
+
 export function isExerciseMeta(value: unknown): value is ExerciseMeta {
   if (!isRecord(value)) return false;
   if (!Array.isArray(value.categories) || !value.categories.every(isNonEmptyString)) {
     return false;
   }
-  if (!isRecord(value.overrides) || !Object.values(value.overrides).every(isDateOverride)) {
+  if (!isRecord(value.overrides)) {
     return false;
+  }
+  for (const [key, override] of Object.entries(value.overrides)) {
+    if (!isOverrideKey(key) || !isDateOverride(override)) {
+      return false;
+    }
   }
   return typeof value.groupByCategory === 'boolean';
 }

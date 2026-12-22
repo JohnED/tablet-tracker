@@ -42,6 +42,7 @@ export type TabletDoseLog = {
   occurredAt: string; // ISO string
   notes?: string;
   createdAt: string; // ISO string
+  updatedAt?: string; // ISO string
   legacy?: boolean;
 };
 
@@ -53,6 +54,7 @@ export type PainCheckIn = {
   startNote?: string;
   endNote?: string;
   createdAt: string; // ISO string
+  updatedAt?: string; // ISO string
   legacy?: boolean;
 };
 

@@ -8,18 +8,24 @@ import {
   LocalStorageEntryRepository,
 } from './localStorageRepository';
 
-function isPainCheckIn(value: unknown): value is PainCheckIn {
+export function isPainCheckIn(value: unknown): value is PainCheckIn {
   if (!hasStringId(value)) return false;
-  const v = value as Record<string, unknown>;
-  return (
-    isIsoDateString(v.startedAt) &&
-    isOptionalIsoDateString(v.endedAt) &&
-    isPainLevel(v.painLevel) &&
-    isOptionalString(v.startNote) &&
-    isOptionalString(v.endNote) &&
-    isIsoDateString(v.createdAt) &&
-    (v.legacy === undefined || typeof v.legacy === 'boolean')
-  );
+  if (
+    !isIsoDateString(value.startedAt) ||
+    !isOptionalIsoDateString(value.endedAt) ||
+    !isPainLevel(value.painLevel) ||
+    !isOptionalString(value.startNote) ||
+    !isOptionalString(value.endNote) ||
+    !isIsoDateString(value.createdAt) ||
+    !isOptionalIsoDateString(value.updatedAt) ||
+    (value.legacy !== undefined && typeof value.legacy !== 'boolean')
+  ) {
+    return false;
+  }
+  if (value.endedAt !== undefined) {
+    return new Date(value.endedAt).getTime() >= new Date(value.startedAt).getTime();
+  }
+  return true;
 }
 
 export const painCheckInRepository = new LocalStorageEntryRepository<PainCheckIn, NewPainCheckIn>(
