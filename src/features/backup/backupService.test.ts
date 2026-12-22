@@ -2,38 +2,51 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { exerciseLogRepository } from '../../storage/exerciseLogRepository';
 import { exerciseMetaStore } from '../../storage/exerciseMetaStore';
 import { exerciseRepository } from '../../storage/exerciseRepository';
-import { BACKUP_SCHEMA_VERSION, buildBackupPayload } from './backupService';
+import { medicationRepository } from '../../storage/medicationRepository';
+import { painCheckInRepository } from '../../storage/painCheckInRepository';
+import { resetStorageIssues } from '../../storage/storageDiagnostics';
+import { tabletDoseLogRepository } from '../../storage/tabletDoseLogRepository';
+import { createMemoryStorage } from '../../test/memoryStorage';
+import {
+  BACKUP_SCHEMA_VERSION,
+  buildBackupPayload,
+  needsCatchUp,
+  nextNoon,
+  parseBackupJson,
+  restoreBackupData,
+} from './backupService';
 
-function createMemoryStorage(): Storage {
-  const data = new Map<string, string>();
-  return {
-    get length() {
-      return data.size;
-    },
-    clear() {
-      data.clear();
-    },
-    getItem(key: string) {
-      return data.get(key) ?? null;
-    },
-    key(index: number) {
-      return [...data.keys()][index] ?? null;
-    },
-    removeItem(key: string) {
-      data.delete(key);
-    },
-    setItem(key: string, value: string) {
-      data.set(key, value);
-    },
-  };
-}
-
-describe('backupService schema v3', () => {
+describe('backupService', () => {
   beforeEach(() => {
     vi.stubGlobal('localStorage', createMemoryStorage());
+    resetStorageIssues();
   });
 
-  it('includes exercises, exerciseLogs, and exerciseMeta at schemaVersion 3', () => {
+  it('builds a complete schemaVersion 3 payload across every repository', () => {
+    const med = medicationRepository.add({
+      name: 'Ibuprofen',
+      dosage: '200 mg',
+      schedule: 'Every 6 hours',
+      tabletsPerDose: 2,
+      maxTabletsPerPeriod: 8,
+      periodHours: 24,
+      createdAt: '2026-12-20T08:00:00.000Z',
+      updatedAt: '2026-12-20T08:00:00.000Z',
+    });
+    const dose = tabletDoseLogRepository.add({
+      medicationId: med.id,
+      medicationName: med.name,
+      dosage: med.dosage,
+      tablets: 2,
+      occurredAt: '2026-12-22T08:30:00.000Z',
+      createdAt: '2026-12-22T08:30:00.000Z',
+    });
+    const pain = painCheckInRepository.add({
+      startedAt: '2026-12-22T08:00:00.000Z',
+      painLevel: 4,
+      startNote: 'Stiff knee',
+      createdAt: '2026-12-22T08:00:00.000Z',
+    });
     const exercise = exerciseRepository.add({
       name: 'Wall Sit',
       targetPerDay: 1,
@@ -62,12 +75,92 @@ describe('backupService schema v3', () => {
     expect(payload.schemaVersion).toBe(3);
     expect(payload.exportedAt).toBe('2026-12-22T12:00:00.000Z');
     expect(payload.lastBackupAt).toBeNull();
-    expect(payload.medications).toEqual([]);
-    expect(payload.tabletDoseLogs).toEqual([]);
-    expect(payload.painCheckIns).toEqual([]);
+    expect(payload.medications).toEqual([med]);
+    expect(payload.tabletDoseLogs).toEqual([dose]);
+    expect(payload.painCheckIns).toEqual([pain]);
     expect(payload.exercises).toEqual([exercise]);
     expect(payload.exerciseLogs).toEqual([log]);
     expect(payload.exerciseMeta.groupByCategory).toBe(true);
-    expect(payload.exerciseMeta.categories).toContain('Balance');
+  });
+
+  it('validates and restores backups in merge and replace modes including v2 compatibility', () => {
+    const existingMed = medicationRepository.add({
+      name: 'Existing',
+      dosage: '100 mg',
+      schedule: 'Daily',
+      tabletsPerDose: 1,
+      maxTabletsPerPeriod: 2,
+      periodHours: 24,
+      createdAt: '2026-12-20T08:00:00.000Z',
+      updatedAt: '2026-12-20T08:00:00.000Z',
+    });
+
+    const v2Json = JSON.stringify({
+      schemaVersion: 2,
+      exportedAt: '2026-12-21T12:00:00.000Z',
+      lastBackupAt: null,
+      medications: [
+        {
+          id: 'med-from-v2',
+          name: 'Paracetamol',
+          dosage: '500 mg',
+          schedule: 'Every 6h',
+          tabletsPerDose: 2,
+          maxTabletsPerPeriod: 8,
+          periodHours: 24,
+          createdAt: '2026-12-20T08:00:00.000Z',
+          updatedAt: '2026-12-20T08:00:00.000Z',
+        },
+      ],
+      tabletDoseLogs: [],
+      painCheckIns: [],
+    });
+
+    const parsedV2 = parseBackupJson(v2Json);
+    expect(parsedV2.error).toBeUndefined();
+    expect(parsedV2.backup?.schemaVersion).toBe(2);
+
+    const mergeRes = restoreBackupData(parsedV2.backup!, 'merge');
+    expect(mergeRes.error).toBeUndefined();
+    expect(medicationRepository.list().map((m) => m.id)).toEqual([existingMed.id, 'med-from-v2']);
+
+    const replaceRes = restoreBackupData(parsedV2.backup!, 'replace');
+    expect(replaceRes.error).toBeUndefined();
+    expect(medicationRepository.list().map((m) => m.id)).toEqual(['med-from-v2']);
+
+    expect(parseBackupJson('{bad').error).toMatch(/valid JSON/i);
+    expect(parseBackupJson(JSON.stringify({ schemaVersion: 99 })).error).toMatch(/Unsupported/i);
+    expect(
+      parseBackupJson(
+        JSON.stringify({
+          schemaVersion: 3,
+          exportedAt: '2026-12-22T12:00:00.000Z',
+          medications: [{ id: 'bad' }],
+          tabletDoseLogs: [],
+          painCheckIns: [],
+          exercises: [],
+          exerciseLogs: [],
+          exerciseMeta: { categories: [], overrides: {}, groupByCategory: false },
+        }),
+      ).error,
+    ).toMatch(/Invalid record/i);
+  });
+
+  it('computes noon catch-up and nextNoon schedule accurately', () => {
+    const morning = new Date(2026, 11, 22, 9, 0, 0);
+    const afternoon = new Date(2026, 11, 22, 15, 0, 0);
+    const beforeNoonBackup = new Date(2026, 11, 22, 10, 0, 0).toISOString();
+    const afterNoonBackup = new Date(2026, 11, 22, 12, 5, 0).toISOString();
+
+    expect(needsCatchUp(morning, undefined)).toBe(false);
+    expect(needsCatchUp(afternoon, undefined)).toBe(true);
+    expect(needsCatchUp(afternoon, beforeNoonBackup)).toBe(true);
+    expect(needsCatchUp(afternoon, 'invalid-iso')).toBe(true);
+    expect(needsCatchUp(afternoon, afterNoonBackup)).toBe(false);
+
+    expect(nextNoon(morning).getDate()).toBe(22);
+    expect(nextNoon(morning).getHours()).toBe(12);
+    expect(nextNoon(afternoon).getDate()).toBe(23);
+    expect(nextNoon(afternoon).getHours()).toBe(12);
   });
 });

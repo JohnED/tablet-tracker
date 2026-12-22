@@ -120,6 +120,12 @@ describe('exerciseTypes helpers', () => {
     expect(errors.duration).toBeDefined();
     expect(errors.restSeconds).toBeDefined();
     expect(errors.completedAt).toBeDefined();
+
+    const futureErrors = validateExerciseLogMetrics(
+      { completedAt: '2026-12-22T15:00:00.000Z' },
+      new Date('2026-12-22T12:00:00.000Z'),
+    );
+    expect(futureErrors.completedAt).toMatch(/future/i);
   });
 
   it('converts and formats durations and target summaries', () => {

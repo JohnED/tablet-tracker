@@ -1,39 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDefaultExerciseMeta } from '../domain/exerciseTypes';
+import { createMemoryStorage } from '../test/memoryStorage';
 import { exerciseLogRepository, isExerciseLog } from './exerciseLogRepository';
 import { exerciseMetaStore, isExerciseMeta } from './exerciseMetaStore';
 import { exerciseRepository, isExercise } from './exerciseRepository';
-
-function createMemoryStorage(): Storage {
-  const data = new Map<string, string>();
-  return {
-    get length() {
-      return data.size;
-    },
-    clear() {
-      data.clear();
-    },
-    getItem(key: string) {
-      return data.get(key) ?? null;
-    },
-    key(index: number) {
-      return [...data.keys()][index] ?? null;
-    },
-    removeItem(key: string) {
-      data.delete(key);
-    },
-    setItem(key: string, value: string) {
-      data.set(key, value);
-    },
-  };
-}
 
 describe('exercise storage validators and repositories', () => {
   beforeEach(() => {
     vi.stubGlobal('localStorage', createMemoryStorage());
   });
 
-  it('accepts valid exercises and rejects corrupt ones', () => {
+  it('accepts valid exercises and rejects corrupt ones including duplicate weekdays', () => {
     const saved = exerciseRepository.add({
       name: 'Knee Bends',
       targetPerDay: 2,
@@ -54,6 +31,7 @@ describe('exercise storage validators and repositories', () => {
 
     expect(isExercise(saved)).toBe(true);
     expect(isExercise({ ...saved, weekdays: [] })).toBe(false);
+    expect(isExercise({ ...saved, weekdays: [1, 1, 3] })).toBe(false);
     expect(isExercise({ ...saved, createdAt: 'not-iso' })).toBe(false);
     expect(isExercise({ ...saved, restSeconds: -1 })).toBe(false);
     expect(isExercise({ ...saved, durationUnit: 'hours' })).toBe(false);
@@ -96,7 +74,7 @@ describe('exercise storage validators and repositories', () => {
     expect(exerciseLogRepository.list()).toEqual([saved]);
   });
 
-  it('validates exerciseMeta and falls back to defaults on corrupt JSON', () => {
+  it('validates exerciseMeta including override key format and falls back on corrupt JSON', () => {
     const defaults = createDefaultExerciseMeta();
     expect(exerciseMetaStore.read()).toEqual(defaults);
 
@@ -108,6 +86,13 @@ describe('exercise storage validators and repositories', () => {
       groupByCategory: true,
     };
     expect(isExerciseMeta(custom)).toBe(true);
+    expect(
+      isExerciseMeta({
+        ...custom,
+        overrides: { 'bad-override-key': { kind: 'add' as const } },
+      }),
+    ).toBe(false);
+
     exerciseMetaStore.write(custom);
     expect(exerciseMetaStore.read()).toEqual(custom);
 

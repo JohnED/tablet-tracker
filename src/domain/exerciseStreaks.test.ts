@@ -56,10 +56,13 @@ describe('calculateExerciseStreak', () => {
     expect(calculateExerciseStreak(mwfExercise, beforeSkipLogs, skippedToday, '2026-12-18')).toBe(0);
   });
 
-  it('requires full daily target on multi-slot exercises', () => {
+  it('requires full daily target on multi-slot exercises and ignores out-of-range slot indices', () => {
     const twiceDaily: Exercise = { ...mwfExercise, targetPerDay: 2 };
     const partial = [makeLog('ex-1', '2026-12-14', 0)];
     expect(calculateExerciseStreak(twiceDaily, partial, {}, '2026-12-14')).toBe(0);
+
+    const outOfRange = [makeLog('ex-1', '2026-12-14', 0), makeLog('ex-1', '2026-12-14', 2)];
+    expect(calculateExerciseStreak(twiceDaily, outOfRange, {}, '2026-12-14')).toBe(0);
 
     const full = [makeLog('ex-1', '2026-12-14', 0), makeLog('ex-1', '2026-12-14', 1)];
     expect(calculateExerciseStreak(twiceDaily, full, {}, '2026-12-14')).toBe(1);

@@ -49,6 +49,8 @@ describe('exerciseSchedule', () => {
     const updated2: Exercise = { ...updated, targetPerDay: 3, targetHistory: history2 };
     expect(getExerciseTargetOnDate(updated2, '2026-12-21')).toBe(1);
     expect(getExerciseTargetOnDate(updated2, '2026-12-22')).toBe(3);
+    // Date before earliest history entry returns earliest target (1), not current (3).
+    expect(getExerciseTargetOnDate(updated2, '2026-11-25')).toBe(1);
   });
 
   it('moves a specific-weekday occurrence to a future unscheduled date', () => {
@@ -67,6 +69,20 @@ describe('exerciseSchedule', () => {
     expect(chained.overrides?.['ex-mwf:2026-12-21']?.targetDate).toBe('2026-12-22');
     expect(chained.overrides?.['ex-mwf:2026-12-22']?.sourceDate).toBe('2026-12-21');
     expect(chained.overrides?.['ex-mwf:2026-12-24']).toBeUndefined();
+
+    // Moving back onto original source date cleanly restores the schedule.
+    const restored = rescheduleOccurrence(
+      mwfExercise,
+      '2026-12-22',
+      '2026-12-21',
+      chained.overrides!,
+    );
+    expect(restored.error).toBeUndefined();
+    expect(restored.overrides).toEqual({});
+
+    // Moving before startDate is rejected.
+    const beforeStart = rescheduleOccurrence(mwfExercise, '2026-12-21', '2026-11-30', {});
+    expect(beforeStart.error).toMatch(/start date/i);
   });
 
   it('rejects moving onto an already scheduled or inactive date', () => {
