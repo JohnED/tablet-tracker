@@ -22,7 +22,7 @@ describe('backupService', () => {
     resetStorageIssues();
   });
 
-  it('builds a complete schemaVersion 3 payload across every repository', () => {
+  it('builds a complete schemaVersion 4 payload across every repository with timeZone', () => {
     const med = medicationRepository.add({
       name: 'Ibuprofen',
       dosage: '200 mg',
@@ -70,9 +70,10 @@ describe('backupService', () => {
       groupByCategory: true,
     });
 
-    const payload = buildBackupPayload('2026-12-22T12:00:00.000Z', undefined);
-    expect(BACKUP_SCHEMA_VERSION).toBe(3);
-    expect(payload.schemaVersion).toBe(3);
+    const payload = buildBackupPayload('2026-12-22T12:00:00.000Z', undefined, undefined, 'Europe/London');
+    expect(BACKUP_SCHEMA_VERSION).toBe(4);
+    expect(payload.schemaVersion).toBe(4);
+    expect(payload.timeZone).toBe('Europe/London');
     expect(payload.exportedAt).toBe('2026-12-22T12:00:00.000Z');
     expect(payload.lastBackupAt).toBeNull();
     expect(payload.medications).toEqual([med]);
@@ -127,6 +128,30 @@ describe('backupService', () => {
     const replaceRes = restoreBackupData(parsedV2.backup!, 'replace');
     expect(replaceRes.error).toBeUndefined();
     expect(medicationRepository.list().map((m) => m.id)).toEqual(['med-from-v2']);
+
+    const parsedV3 = parseBackupJson(
+      JSON.stringify({
+        schemaVersion: 3,
+        exportedAt: '2026-12-22T12:00:00.000Z',
+        lastBackupAt: null,
+        medications: [],
+        tabletDoseLogs: [],
+        painCheckIns: [],
+        exercises: [],
+        exerciseLogs: [],
+        exerciseMeta: { categories: ['Strength'], overrides: {}, groupByCategory: false },
+      }),
+    );
+    expect(parsedV3.error).toBeUndefined();
+    expect(parsedV3.backup?.schemaVersion).toBe(3);
+    expect(parsedV3.backup?.timeZone).toBeNull();
+
+    const parsedV4 = parseBackupJson(
+      JSON.stringify(buildBackupPayload('2026-12-22T12:00:00.000Z', undefined, undefined, 'Europe/London')),
+    );
+    expect(parsedV4.error).toBeUndefined();
+    expect(parsedV4.backup?.schemaVersion).toBe(4);
+    expect(parsedV4.backup?.timeZone).toBe('Europe/London');
 
     expect(parseBackupJson('{bad').error).toMatch(/valid JSON/i);
     expect(parseBackupJson(JSON.stringify({ schemaVersion: 99 })).error).toMatch(/Unsupported/i);

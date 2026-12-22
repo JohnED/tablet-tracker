@@ -81,6 +81,7 @@ export function PainSection({ selectedDate, dataVersion, onDataChanged }: PainSe
       startNote: startNote.trim() ? startNote.trim() : undefined,
       endNote: endedAt.trim() && endNote.trim() ? endNote.trim() : undefined,
       createdAt: nowIso,
+      updatedAt: nowIso,
     });
 
     const toClose = findOpenCheckInsToClose(checkIns, saved.startedAt);

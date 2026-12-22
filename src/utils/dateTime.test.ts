@@ -2,21 +2,30 @@ import { describe, expect, it } from 'vitest';
 import {
   addDaysToDateKey,
   dateKeysEndingAt,
+  getBrowserTimeZone,
   isDateTimeInputValid,
   isFutureDateTime,
   isoToDateTimeInput,
   nowForDateTimeInput,
   parseDateKey,
   toLocalDateKey,
+  toLocalTimeKey,
 } from './dateTime';
 
 describe('utils/dateTime', () => {
   it('formats local date keys and handles month/year and DST boundaries safely', () => {
     expect(toLocalDateKey(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05');
+    expect(toLocalTimeKey(new Date(2026, 0, 5, 7, 4))).toBe('07:04');
+    expect(toLocalTimeKey('not-a-date')).toBe('');
     expect(addDaysToDateKey('2026-12-31', 1)).toBe('2027-01-01');
     expect(addDaysToDateKey('2026-03-08', 1)).toBe('2026-03-09'); // US spring-forward DST
     expect(addDaysToDateKey('2026-10-25', 1)).toBe('2026-10-26'); // UK fall-back DST
     expect(parseDateKey('2026-12-22').getHours()).toBe(12);
+  });
+
+  it('resolves browser IANA timezone or returns null when unavailable', () => {
+    const zone = getBrowserTimeZone();
+    expect(zone === null || (typeof zone === 'string' && zone.length > 0)).toBe(true);
   });
 
   it('generates inclusive date ranges ending on endDateKey', () => {

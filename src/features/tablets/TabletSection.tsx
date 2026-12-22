@@ -123,6 +123,7 @@ export function TabletSection({
     const medication = medications.find((item) => item.id === medicationId);
     if (!medication) return;
 
+    const nowIso = new Date().toISOString();
     tabletDoseLogRepository.add({
       medicationId: medication.id,
       medicationName: medication.name,
@@ -130,7 +131,8 @@ export function TabletSection({
       tablets: Number(tablets),
       occurredAt: toIsoString(occurredAt),
       notes: notes.trim() ? notes.trim() : undefined,
-      createdAt: new Date().toISOString(),
+      createdAt: nowIso,
+      updatedAt: nowIso,
     });
 
     setOccurredAt(nowForDateTimeInput());

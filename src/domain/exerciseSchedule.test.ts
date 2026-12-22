@@ -54,9 +54,12 @@ describe('exerciseSchedule', () => {
   });
 
   it('moves a specific-weekday occurrence to a future unscheduled date', () => {
-    const result = rescheduleOccurrence(mwfExercise, '2026-12-21', '2026-12-24', {});
+    const nowIso = '2026-12-21T10:00:00.000Z';
+    const result = rescheduleOccurrence(mwfExercise, '2026-12-21', '2026-12-24', {}, nowIso);
     expect(result.error).toBeUndefined();
     const overrides = result.overrides!;
+    expect(overrides['ex-mwf:2026-12-21']?.createdAt).toBe(nowIso);
+    expect(overrides['ex-mwf:2026-12-24']?.createdAt).toBe(nowIso);
 
     expect(getScheduleReason(mwfExercise, '2026-12-21', overrides)).toBe('moved-out');
     expect(isExerciseScheduledOnDate(mwfExercise, '2026-12-21', overrides)).toBe(false);
@@ -95,8 +98,9 @@ describe('exerciseSchedule', () => {
   });
 
   it('skips and restores an everyday exercise', () => {
-    const skipped = skipOccurrence(dailyExercise, '2026-12-22', {});
+    const skipped = skipOccurrence(dailyExercise, '2026-12-22', {}, '2026-12-22T07:00:00.000Z');
     expect(skipped.error).toBeUndefined();
+    expect(skipped.overrides?.['ex-daily:2026-12-22']?.createdAt).toBe('2026-12-22T07:00:00.000Z');
     expect(getScheduleReason(dailyExercise, '2026-12-22', skipped.overrides!)).toBe('skipped');
     expect(isExerciseScheduledOnDate(dailyExercise, '2026-12-22', skipped.overrides!)).toBe(false);
 
@@ -105,8 +109,9 @@ describe('exerciseSchedule', () => {
   });
 
   it('adds and removes a bonus occurrence on an off-schedule day', () => {
-    const added = addBonusOccurrence(mwfExercise, '2026-12-22', {});
+    const added = addBonusOccurrence(mwfExercise, '2026-12-22', {}, '2026-12-22T08:00:00.000Z');
     expect(added.error).toBeUndefined();
+    expect(added.overrides?.['ex-mwf:2026-12-22']?.createdAt).toBe('2026-12-22T08:00:00.000Z');
     expect(getScheduleReason(mwfExercise, '2026-12-22', added.overrides!)).toBe('bonus');
     expect(isExerciseScheduledOnDate(mwfExercise, '2026-12-22', added.overrides!)).toBe(true);
 

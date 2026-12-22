@@ -11,14 +11,15 @@ import { isMedication, medicationRepository } from '../../storage/medicationRepo
 import { isPainCheckIn, painCheckInRepository } from '../../storage/painCheckInRepository';
 import { getStorageIssues } from '../../storage/storageDiagnostics';
 import { isTabletDoseLog, tabletDoseLogRepository } from '../../storage/tabletDoseLogRepository';
-import { toLocalDateKey } from '../../utils/dateTime';
+import { getBrowserTimeZone, toLocalDateKey } from '../../utils/dateTime';
 
-export const BACKUP_SCHEMA_VERSION = 3;
-export const SUPPORTED_RESTORE_VERSIONS = [2, 3] as const;
+export const BACKUP_SCHEMA_VERSION = 4;
+export const SUPPORTED_RESTORE_VERSIONS = [2, 3, 4] as const;
 
 export type BackupPayload = {
   schemaVersion: number;
   exportedAt: string;
+  timeZone: string | null;
   lastBackupAt: string | null;
   medications: Medication[];
   tabletDoseLogs: TabletDoseLog[];
@@ -29,8 +30,9 @@ export type BackupPayload = {
 };
 
 export type ParsedBackup = {
-  schemaVersion: 2 | 3;
+  schemaVersion: 2 | 3 | 4;
   exportedAt: string;
+  timeZone: string | null;
   lastBackupAt: string | null;
   medications: Medication[];
   tabletDoseLogs: TabletDoseLog[];
@@ -86,10 +88,12 @@ export function buildBackupPayload(
   exportedAt = new Date().toISOString(),
   lastBackupAt = getLastBackupAt(),
   deps: BackupRepositories = defaultDeps,
+  timeZone: string | null = getBrowserTimeZone(),
 ): BackupPayload {
   return {
     schemaVersion: BACKUP_SCHEMA_VERSION,
     exportedAt,
+    timeZone,
     lastBackupAt: lastBackupAt ?? null,
     medications: deps.medications.list(),
     tabletDoseLogs: deps.tabletDoseLogs.list(),
@@ -144,15 +148,21 @@ export function parseBackupJson(rawText: string): { backup?: ParsedBackup; error
   }
 
   const version = parsed.schemaVersion;
-  if (version !== 2 && version !== 3) {
+  if (version !== 2 && version !== 3 && version !== 4) {
     return {
-      error: `Unsupported backup schema version (${String(version)}). Supported versions: 2 and 3.`,
+      error: `Unsupported backup schema version (${String(version)}). Supported versions: 2, 3, and 4.`,
     };
   }
 
   if (!isIsoDateString(parsed.exportedAt)) {
     return { error: 'Backup file is missing a valid ISO export timestamp.' };
   }
+
+  const rawTimeZone = parsed.timeZone;
+  if (rawTimeZone !== undefined && rawTimeZone !== null && typeof rawTimeZone !== 'string') {
+    return { error: 'Backup file contains an invalid timeZone value.' };
+  }
+  const timeZone = typeof rawTimeZone === 'string' && rawTimeZone.trim() ? rawTimeZone : null;
 
   const rawLastBackup = parsed.lastBackupAt === null ? undefined : parsed.lastBackupAt;
   if (!isOptionalIsoDateString(rawLastBackup)) {
@@ -177,6 +187,7 @@ export function parseBackupJson(rawText: string): { backup?: ParsedBackup; error
       backup: {
         schemaVersion: 2,
         exportedAt: parsed.exportedAt,
+        timeZone,
         lastBackupAt: rawLastBackup ?? null,
         medications: medications.items,
         tabletDoseLogs: tabletDoseLogs.items,
@@ -200,8 +211,9 @@ export function parseBackupJson(rawText: string): { backup?: ParsedBackup; error
 
   return {
     backup: {
-      schemaVersion: 3,
+      schemaVersion: version,
       exportedAt: parsed.exportedAt,
+      timeZone,
       lastBackupAt: rawLastBackup ?? null,
       medications: medications.items,
       tabletDoseLogs: tabletDoseLogs.items,
@@ -247,6 +259,7 @@ export function restoreBackupData(
       categories: mergedCategories.length > 0 ? mergedCategories : existingMeta.categories,
       overrides: mergedOverrides,
       groupByCategory: existingMeta.groupByCategory,
+      updatedAt: new Date().toISOString(),
     });
   }
 

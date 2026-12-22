@@ -135,6 +135,7 @@ export function rescheduleOccurrence(
   sourceDate: DateKey,
   targetDate: DateKey,
   overrides: Record<string, DateOverride>,
+  nowIso = new Date().toISOString(),
 ): { overrides?: Record<string, DateOverride>; error?: string } {
   if (!isDateKey(targetDate)) {
     return { error: 'Select a valid target date.' };
@@ -175,12 +176,12 @@ export function rescheduleOccurrence(
   const next = { ...overrides };
   if (originalSourceDate) {
     const originalKey = exerciseEntryKey(exercise.id, originalSourceDate);
-    next[originalKey] = { kind: 'skip', targetDate };
+    next[originalKey] = { kind: 'skip', targetDate, createdAt: nowIso };
     delete next[sourceKey];
-    next[targetKey] = { kind: 'add', sourceDate: originalSourceDate };
+    next[targetKey] = { kind: 'add', sourceDate: originalSourceDate, createdAt: nowIso };
   } else {
-    next[sourceKey] = { kind: 'skip', targetDate };
-    next[targetKey] = { kind: 'add', sourceDate };
+    next[sourceKey] = { kind: 'skip', targetDate, createdAt: nowIso };
+    next[targetKey] = { kind: 'add', sourceDate, createdAt: nowIso };
   }
 
   return { overrides: next };
@@ -190,6 +191,7 @@ export function skipOccurrence(
   exercise: Exercise,
   dateKey: DateKey,
   overrides: Record<string, DateOverride>,
+  nowIso = new Date().toISOString(),
 ): { overrides?: Record<string, DateOverride>; error?: string } {
   if (!isExerciseScheduledOnDate(exercise, dateKey, overrides)) {
     return { error: 'This exercise is not scheduled on the selected date.' };
@@ -199,7 +201,7 @@ export function skipOccurrence(
   return {
     overrides: {
       ...overrides,
-      [key]: { kind: 'skip', isUserSkip: true },
+      [key]: { kind: 'skip', isUserSkip: true, createdAt: nowIso },
     },
   };
 }
@@ -231,6 +233,7 @@ export function addBonusOccurrence(
   exercise: Exercise,
   dateKey: DateKey,
   overrides: Record<string, DateOverride>,
+  nowIso = new Date().toISOString(),
 ): { overrides?: Record<string, DateOverride>; error?: string } {
   if (getExerciseStatusOnDate(exercise, dateKey) !== 'active') {
     return { error: 'Resume or restart this exercise before adding it for a day.' };
@@ -243,7 +246,7 @@ export function addBonusOccurrence(
   return {
     overrides: {
       ...overrides,
-      [key]: { kind: 'add', isBonus: true },
+      [key]: { kind: 'add', isBonus: true, createdAt: nowIso },
     },
   };
 }

@@ -45,8 +45,14 @@ describe('PainSection', () => {
     await user.click(screen.getByRole('button', { name: 'Save pain check-in' }));
 
     expect(onDataChanged).toHaveBeenCalledTimes(1);
-    const updatedFirst = painCheckInRepository.list().find((item) => item.id === first.id);
+    const allAfterCreate = painCheckInRepository.list();
+    const updatedFirst = allAfterCreate.find((item) => item.id === first.id);
+    const createdSecond = allAfterCreate.find((item) => item.id !== first.id);
     expect(updatedFirst?.endedAt).toBe(new Date(laterStart).toISOString());
+    expect(updatedFirst?.updatedAt).toBeTruthy();
+    expect(updatedFirst?.createdAt).toBe(first.createdAt);
+    expect(createdSecond?.createdAt).toBeTruthy();
+    expect(createdSecond?.updatedAt).toBe(createdSecond?.createdAt);
 
     rerender(
       <PainSection selectedDate={today} dataVersion={version} onDataChanged={onDataChanged} />,

@@ -48,6 +48,21 @@ export function toLocalDateKey(value: Date | string): string {
   return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
 }
 
+export function toLocalTimeKey(value: Date | string): string {
+  const date = typeof value === 'string' ? new Date(value) : value;
+  if (Number.isNaN(date.getTime())) return '';
+  return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+}
+
+export function getBrowserTimeZone(): string | null {
+  try {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return typeof zone === 'string' && zone.trim().length > 0 ? zone : null;
+  } catch {
+    return null;
+  }
+}
+
 export function todayDateKey(): string {
   return toLocalDateKey(new Date());
 }

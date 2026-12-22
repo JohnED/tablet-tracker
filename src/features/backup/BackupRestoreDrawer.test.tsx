@@ -36,8 +36,9 @@ describe('BackupRestoreDrawer', () => {
     const onRestored = vi.fn();
 
     const payload = JSON.stringify({
-      schemaVersion: 3,
+      schemaVersion: 4,
       exportedAt: '2026-12-22T12:00:00.000Z',
+      timeZone: 'Europe/London',
       lastBackupAt: null,
       medications: [
         {

@@ -54,6 +54,9 @@ describe('TabletSection', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(/above the 3-tablet limit/i);
 
     await user.click(screen.getByRole('button', { name: 'Save dose log' }));
+    const savedLogs = (await import('../../storage/tabletDoseLogRepository')).tabletDoseLogRepository.list();
+    expect(savedLogs[0]?.createdAt).toBeTruthy();
+    expect(savedLogs[0]?.updatedAt).toBe(savedLogs[0]?.createdAt);
     rerender(
       <TabletSection
         selectedDate={today}

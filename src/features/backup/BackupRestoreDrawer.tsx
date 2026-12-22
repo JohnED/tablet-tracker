@@ -82,7 +82,7 @@ export function BackupRestoreDrawer({ onClose, onRestored }: BackupRestoreDrawer
     <ModalDrawer
       titleId="restore-backup-title"
       title="Restore backup"
-      subtitle="Validate and import a JSON backup (schema v2 or v3) into this browser."
+      subtitle="Validate and import a JSON backup (schema v2, v3, or v4) into this browser."
       onClose={onClose}
     >
       <form className={styles.form} onSubmit={handleSubmit} noValidate>

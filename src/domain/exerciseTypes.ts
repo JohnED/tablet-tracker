@@ -82,12 +82,14 @@ export interface DateOverride {
   targetDate?: DateKey;
   isBonus?: boolean;
   isUserSkip?: boolean;
+  createdAt?: string; // ISO instant
 }
 
 export interface ExerciseMeta {
   categories: string[];
   overrides: Record<string, DateOverride>; // key: `${exerciseId}:${dateKey}`
   groupByCategory: boolean;
+  updatedAt?: string; // ISO instant
 }
 
 export const DEFAULT_CATEGORIES = [

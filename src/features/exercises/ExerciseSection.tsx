@@ -72,7 +72,7 @@ export function ExerciseSection({
   const dayLogs = useMemo(() => logsForDate(logs, selectedDate), [logs, selectedDate]);
 
   function saveMeta(nextMeta: ExerciseMeta) {
-    exerciseMetaStore.write(nextMeta);
+    exerciseMetaStore.write({ ...nextMeta, updatedAt: new Date().toISOString() });
     onDataChanged();
   }
 

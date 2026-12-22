@@ -1,6 +1,11 @@
 import { createDefaultExerciseMeta, isDateKey } from '../domain/exerciseTypes';
 import type { DateOverride, ExerciseMeta } from '../domain/exerciseTypes';
-import { isNonEmptyString, isRecord, LocalStorageJsonStore } from './localStorageRepository';
+import {
+  isNonEmptyString,
+  isOptionalIsoDateString,
+  isRecord,
+  LocalStorageJsonStore,
+} from './localStorageRepository';
 
 function isDateOverride(value: unknown): value is DateOverride {
   if (!isRecord(value)) return false;
@@ -9,7 +14,8 @@ function isDateOverride(value: unknown): value is DateOverride {
     (value.sourceDate === undefined || isDateKey(value.sourceDate)) &&
     (value.targetDate === undefined || isDateKey(value.targetDate)) &&
     (value.isBonus === undefined || typeof value.isBonus === 'boolean') &&
-    (value.isUserSkip === undefined || typeof value.isUserSkip === 'boolean')
+    (value.isUserSkip === undefined || typeof value.isUserSkip === 'boolean') &&
+    isOptionalIsoDateString(value.createdAt)
   );
 }
 
@@ -31,7 +37,7 @@ export function isExerciseMeta(value: unknown): value is ExerciseMeta {
       return false;
     }
   }
-  return typeof value.groupByCategory === 'boolean';
+  return typeof value.groupByCategory === 'boolean' && isOptionalIsoDateString(value.updatedAt);
 }
 
 export const exerciseMetaStore = new LocalStorageJsonStore<ExerciseMeta>(

@@ -81,11 +81,30 @@ describe('exercise storage validators and repositories', () => {
     const custom = {
       categories: [...defaults.categories, 'Balance'],
       overrides: {
-        'ex-1:2026-12-22': { kind: 'add' as const, isBonus: true },
+        'ex-1:2026-12-22': {
+          kind: 'add' as const,
+          isBonus: true,
+          createdAt: '2026-12-22T08:00:00.000Z',
+        },
       },
       groupByCategory: true,
+      updatedAt: '2026-12-22T08:00:00.000Z',
     };
     expect(isExerciseMeta(custom)).toBe(true);
+    expect(
+      isExerciseMeta({
+        ...custom,
+        updatedAt: 'not-iso',
+      }),
+    ).toBe(false);
+    expect(
+      isExerciseMeta({
+        ...custom,
+        overrides: {
+          'ex-1:2026-12-22': { kind: 'add' as const, createdAt: 'bad-date' },
+        },
+      }),
+    ).toBe(false);
     expect(
       isExerciseMeta({
         ...custom,
