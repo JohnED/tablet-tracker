@@ -35,7 +35,7 @@
 .title {
   font-size: clamp(1.1rem, 2vw, 1.35rem);
   line-height: 1.15;
-  color: #162b27;
+  color: var(--accent-pain-heading);
 }
 
 .dateControls {
@@ -61,11 +61,11 @@
 .iconButton,
 .todayButton {
   border: 1px solid var(--border);
-  background: #fff;
+  background: var(--surface);
   border-radius: 8px;
   padding: 0.45rem 0.6rem;
   font-weight: 700;
-  color: #284f7a;
+  color: var(--accent-tablet-text);
 }
 
 .iconButton {
@@ -88,9 +88,9 @@
 .dateInput {
   min-width: 9.5rem;
   padding: 0.45rem 0.5rem;
-  border: 1px solid #c8d5df;
+  border: 1px solid var(--border-input);
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface);
 }
 
 .activeDate {
@@ -105,7 +105,8 @@
 }
 
 .primaryButton,
-.secondaryButton {
+.secondaryButton,
+.ghostButton {
   border: 1px solid transparent;
   border-radius: 8px;
   padding: 0.55rem 0.8rem;
@@ -113,33 +114,57 @@
 }
 
 .primaryButton {
-  background: #2d5f96;
+  background: var(--accent-tablet);
   color: #fff;
 }
 
 .primaryButton:hover {
-  background: #244e7a;
+  background: var(--accent-tablet-hover);
 }
 
 .secondaryButton {
-  background: #e8f3ef;
-  color: #195a4c;
-  border-color: #c9e4db;
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  border-color: var(--primary-border);
 }
 
 .secondaryButton:hover {
   background: #dcece6;
 }
 
-.status {
+.ghostButton {
+  background: var(--surface);
+  color: var(--text-secondary);
+  border-color: var(--border);
+}
+
+.ghostButton:hover {
+  background: var(--surface-muted);
+}
+
+.statusRow {
   flex-basis: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
   min-height: 1.1em;
+}
+
+.lastBackup {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.status {
   color: var(--muted);
   font-size: 0.82rem;
 }
 
 .statusError {
   color: var(--danger);
+  font-weight: 600;
 }
 
 @media (max-width: 720px) {
@@ -152,7 +177,8 @@
   }
 
   .primaryButton,
-  .secondaryButton {
+  .secondaryButton,
+  .ghostButton {
     flex: 1 1 auto;
   }
 }

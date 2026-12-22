@@ -1,28 +1,45 @@
-import { useCallback, useEffect, useState } from 'react';
-import { createBackupDownload, needsCatchUp, nextNoon } from './backupService';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  createBackupDownload,
+  getLastBackupAt,
+  needsCatchUp,
+  nextNoon,
+} from './backupService';
 
 export type BackupStatus = {
   kind: 'idle' | 'success' | 'error';
   message: string;
 };
 
-let backupInProgress = false;
-
 export function useDailyBackup() {
   const [status, setStatus] = useState<BackupStatus>({ kind: 'idle', message: '' });
+  const [lastBackupAt, setLastBackupAt] = useState<string | undefined>(() => getLastBackupAt());
+  const inProgressRef = useRef(false);
 
   const triggerBackup = useCallback(() => {
-    if (backupInProgress) return;
-    backupInProgress = true;
+    if (inProgressRef.current) return;
+    inProgressRef.current = true;
     try {
       const result = createBackupDownload();
-      setStatus({ kind: 'success', message: `Backup downloaded: ${result.filename}` });
+      if (result.lastBackupRecorded) {
+        setLastBackupAt(result.exportedAt);
+        setStatus({ kind: 'success', message: `Backup downloaded: ${result.filename}` });
+      } else {
+        setStatus({
+          kind: 'error',
+          message: `Backup downloaded (${result.filename}), but the last backup time could not be saved in browser storage.`,
+        });
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown download error.';
       setStatus({ kind: 'error', message: `Backup failed: ${message}` });
     } finally {
-      backupInProgress = false;
+      inProgressRef.current = false;
     }
+  }, []);
+
+  const refreshLastBackupAt = useCallback(() => {
+    setLastBackupAt(getLastBackupAt());
   }, []);
 
   useEffect(() => {
@@ -57,5 +74,5 @@ export function useDailyBackup() {
     };
   }, [triggerBackup]);
 
-  return { status, backupNow: triggerBackup };
+  return { status, lastBackupAt, backupNow: triggerBackup, refreshLastBackupAt };
 }

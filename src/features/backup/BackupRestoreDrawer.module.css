@@ -1,0 +1,160 @@
+.form {
+  display: grid;
+  gap: 0.95rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.label {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.fileInput {
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px dashed var(--border-input);
+  border-radius: 8px;
+  background: var(--surface-alt);
+  font-size: 0.9rem;
+}
+
+.help {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.error {
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--danger-border);
+  border-radius: 8px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 0.88rem;
+}
+
+.preview {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.85rem;
+  border: 1px solid var(--primary-border);
+  border-radius: 10px;
+  background: var(--primary-soft);
+}
+
+.previewTitle {
+  color: var(--primary-text);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.previewMeta {
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+}
+
+.countGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.countItem {
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.countLabel {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.countValue {
+  margin: 0;
+  color: var(--accent-pain-heading);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.modeGroup {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.85rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+}
+
+.modeOption {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.modeOption strong {
+  display: block;
+}
+
+.modeOption span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.replaceWarning {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--warning-border);
+  border-radius: 8px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.cancelButton,
+.restoreButton {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0.7rem 0.9rem;
+  font-weight: 700;
+}
+
+.cancelButton {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+
+.cancelButton:hover {
+  background: var(--surface-muted);
+}
+
+.restoreButton {
+  background: var(--primary);
+  color: #fff;
+}
+
+.restoreButton:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.restoreButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

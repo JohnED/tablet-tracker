@@ -1,13 +1,15 @@
 import type { BackupStatus } from '../backup/useDailyBackup';
-import { addDaysToDateKey, formatDateKey } from '../../utils/dateTime';
+import { addDaysToDateKey, formatDateKey, formatDateTime } from '../../utils/dateTime';
 import styles from './TopNav.module.css';
 
 type TopNavProps = {
   selectedDate: string;
   today: string;
+  lastBackupAt?: string;
   onDateChange: (dateKey: string) => void;
   onAddMedication: () => void;
   onAddExercise: () => void;
+  onOpenRestore: () => void;
   onBackup: () => void;
   backupStatus: BackupStatus;
 };
@@ -15,9 +17,11 @@ type TopNavProps = {
 export function TopNav({
   selectedDate,
   today,
+  lastBackupAt,
   onDateChange,
   onAddMedication,
   onAddExercise,
+  onOpenRestore,
   onBackup,
   backupStatus,
 }: TopNavProps) {
@@ -28,7 +32,7 @@ export function TopNav({
       <div className={styles.inner}>
         <div className={styles.brand}>
           <p className={styles.eyebrow}>Personal tracker</p>
-          <h1 className={styles.title}>Pain and Tablet Tracker</h1>
+          <h1 className={styles.title}>Pain, Tablet &amp; Exercise Tracker</h1>
         </div>
 
         <section className={styles.dateControls} aria-label="Historical date review">
@@ -78,18 +82,26 @@ export function TopNav({
           <button type="button" className={styles.secondaryButton} onClick={onAddExercise}>
             Add Exercise
           </button>
+          <button type="button" className={styles.ghostButton} onClick={onOpenRestore}>
+            Restore backup
+          </button>
           <button type="button" className={styles.primaryButton} onClick={onBackup}>
             Back up now
           </button>
         </div>
 
-        <p
-          className={`${styles.status} ${backupStatus.kind === 'error' ? styles.statusError : ''}`}
-          role="status"
-          aria-live="polite"
-        >
-          {backupStatus.message}
-        </p>
+        <div className={styles.statusRow}>
+          <span className={styles.lastBackup}>
+            {lastBackupAt ? `Last backup: ${formatDateTime(lastBackupAt)}` : 'No backup recorded yet'}
+          </span>
+          <p
+            className={`${styles.status} ${backupStatus.kind === 'error' ? styles.statusError : ''}`}
+            role="status"
+            aria-live="polite"
+          >
+            {backupStatus.message}
+          </p>
+        </div>
       </div>
     </header>
   );
