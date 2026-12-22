@@ -9,6 +9,7 @@ type TopNavProps = {
   onDateChange: (dateKey: string) => void;
   onAddMedication: () => void;
   onAddExercise: () => void;
+  onExportCsv: () => void;
   onOpenRestore: () => void;
   onBackup: () => void;
   backupStatus: BackupStatus;
@@ -21,6 +22,7 @@ export function TopNav({
   onDateChange,
   onAddMedication,
   onAddExercise,
+  onExportCsv,
   onOpenRestore,
   onBackup,
   backupStatus,
@@ -81,6 +83,9 @@ export function TopNav({
           </button>
           <button type="button" className={styles.secondaryButton} onClick={onAddExercise}>
             Add Exercise
+          </button>
+          <button type="button" className={styles.ghostButton} onClick={onExportCsv}>
+            Export CSV
           </button>
           <button type="button" className={styles.ghostButton} onClick={onOpenRestore}>
             Restore backup

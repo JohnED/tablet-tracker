@@ -12,6 +12,7 @@ test.describe('Pain, Tablet & Exercise Tracker', () => {
     await expect(page.getByRole('heading', { name: 'Pain, Tablet & Exercise Tracker' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Add Medication' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Add Exercise', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Export CSV' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Restore backup' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Back up now' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Next day' })).toBeDisabled();
@@ -95,5 +96,22 @@ test.describe('Pain, Tablet & Exercise Tracker', () => {
       buffer: Buffer.from('{not valid json'),
     });
     await expect(page.getByRole('alert')).toContainText('not valid JSON');
+    await page.getByRole('button', { name: 'Close' }).click();
+
+    await page.getByRole('button', { name: 'Export CSV' }).click();
+    const [zipDownload] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download all CSVs (.zip)' }).click(),
+    ]);
+    expect(zipDownload.suggestedFilename()).toMatch(/^tablet-tracker-csv-\d{4}-\d{2}-\d{2}\.zip$/);
+
+    await page.getByRole('button', { name: 'Export CSV' }).click();
+    const [csvDownload] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download daily summary (.csv)' }).click(),
+    ]);
+    expect(csvDownload.suggestedFilename()).toMatch(
+      /^tablet-tracker-daily-summary-\d{4}-\d{2}-\d{2}\.csv$/,
+    );
   });
 });

@@ -5,6 +5,7 @@ import { endExercise, pauseExercise, restartExercise } from './domain/exerciseLi
 import { pruneOverridesForExercise, upsertTargetHistory } from './domain/exerciseSchedule';
 import type { Exercise, ExerciseInput } from './domain/exerciseTypes';
 import { BackupRestoreDrawer } from './features/backup/BackupRestoreDrawer';
+import { ExportCsvDrawer } from './features/backup/ExportCsvDrawer';
 import { useDailyBackup } from './features/backup/useDailyBackup';
 import { ExerciseDrawer } from './features/exercises/ExerciseDrawer';
 import { ExerciseSection } from './features/exercises/ExerciseSection';
@@ -38,6 +39,7 @@ function App() {
   const [exerciseDrawerOpen, setExerciseDrawerOpen] = useState(false);
   const [editingExercise, setEditingExercise] = useState<Exercise | undefined>(undefined);
   const [restoreDrawerOpen, setRestoreDrawerOpen] = useState(false);
+  const [exportCsvDrawerOpen, setExportCsvDrawerOpen] = useState(false);
   const [restoreNotice, setRestoreNotice] = useState<string | null>(null);
   const [categories, setCategories] = useState<string[]>(() => exerciseMetaStore.read().categories);
   const [storageIssues, setStorageIssues] = useState<StorageIssue[]>(getStorageIssues);
@@ -150,6 +152,16 @@ function App() {
     setRestoreDrawerOpen(true);
   }, []);
 
+  const handleOpenExportCsv = useCallback(() => {
+    setRestoreNotice(null);
+    setExportCsvDrawerOpen(true);
+  }, []);
+
+  const handleCsvExported = useCallback((summary: string) => {
+    setExportCsvDrawerOpen(false);
+    setRestoreNotice(summary);
+  }, []);
+
   const handleRestored = useCallback(
     (summary: string) => {
       setMedications(medicationRepository.list());
@@ -169,7 +181,11 @@ function App() {
       return { error: result.error };
     }
     if (result.added) {
-      exerciseMetaStore.write({ ...meta, categories: result.categories });
+      exerciseMetaStore.write({
+        ...meta,
+        categories: result.categories,
+        updatedAt: new Date().toISOString(),
+      });
       setCategories(result.categories);
       setDataVersion((version) => version + 1);
       return { added: result.added };
@@ -272,6 +288,7 @@ function App() {
     exerciseMetaStore.write({
       ...meta,
       overrides: pruneOverridesForExercise(meta.overrides, exercise.id),
+      updatedAt: new Date().toISOString(),
     });
     setDataVersion((version) => version + 1);
     setExerciseDrawerOpen(false);
@@ -291,6 +308,7 @@ function App() {
         onDateChange={handleDateChange}
         onAddMedication={handleAddMedication}
         onAddExercise={handleAddExercise}
+        onExportCsv={handleOpenExportCsv}
         onOpenRestore={handleOpenRestore}
         onBackup={backupNow}
         backupStatus={mergedBackupStatus}
@@ -370,6 +388,13 @@ function App() {
         <BackupRestoreDrawer
           onClose={() => setRestoreDrawerOpen(false)}
           onRestored={handleRestored}
+        />
+      )}
+
+      {exportCsvDrawerOpen && (
+        <ExportCsvDrawer
+          onClose={() => setExportCsvDrawerOpen(false)}
+          onExported={handleCsvExported}
         />
       )}
     </div>
