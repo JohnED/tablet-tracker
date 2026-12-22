@@ -59,6 +59,10 @@ The system SHALL let users track each scheduled slot on the selected date throug
 - **WHEN** a completion log was recorded while the exercise target was `10` repetitions and the user later edits the exercise target to `15` repetitions
 - **THEN** the historical log still displays the recorded actual repetitions and the original `10`-repetition target snapshot
 
+#### Scenario: Reject future completion timestamps
+- **WHEN** the user submits **Log details** with a completion date and time later than the current local time
+- **THEN** the system blocks saving and displays an inline validation error
+
 ### Requirement: Reorderable exercise cards
 The system SHALL let users reorder exercise cards using both drag-and-drop and accessible earlier/later arrow buttons (`←` / `→`), persisting the new order across reloads.
 
@@ -119,16 +123,16 @@ The system SHALL compute and display a consecutive scheduled full-target day str
 - **WHEN** an exercise met its target on the previous 2 scheduled days and is not yet completed on today's date
 - **THEN** the card still displays `🔥 2d` until the day ends without completion
 
-#### Scenario: Reset streak on a missed or skipped past scheduled day
-- **WHEN** a past scheduled day before today was incomplete or explicitly skipped for an exercise
+#### Scenario: Reset streak on a missed past scheduled day or explicit skip
+- **WHEN** a past scheduled day before today was incomplete, or any scheduled day (including today) is explicitly skipped for an exercise
 - **THEN** the streak resets to 0 and does not carry forward from before that day
 
 ### Requirement: 30-day exercise tracker and shared date synchronization
-The system SHALL display a **30-day exercise tracker** ending on the shared `selectedDate` alongside the selected day's overall completion count (`completed / target`). Changing `selectedDate` in the top navigation bar MUST update the exercise board, the selected day's log list, and the 30-day tracker together. The top navigation bar MUST continue capping `selectedDate` at `today`.
+The system SHALL display a **30-day exercise tracker** (`Last 30 days exercise`, as detailed in `exercise-trend-strip`) alongside the selected day's overall completion count (`completed / target`). The strip SHALL stay anchored ending on `today` whenever `selectedDate` is within the last 30 calendar days and shift to end on `selectedDate` only when reviewing a date older than 29 days ago. Changing `selectedDate` in the top navigation bar or clicking a bar MUST update the exercise board, the selected day's log list, and the strip highlight together. The top navigation bar MUST continue capping `selectedDate` at `today`.
 
-#### Scenario: Review 30-day history ending on selected date
+#### Scenario: Review 30-day history with today-anchored fallback
 - **WHEN** the user navigates to an earlier date in the top navigation bar
-- **THEN** the exercise board displays scheduled exercises and completion slots for that date, the log list shows entries for that date, and the 30-day tracker shows the 30 calendar days ending on that date
+- **THEN** the exercise board displays scheduled exercises and completion slots for that date, the log list shows entries for that date, and the 30-day trend strip keeps ending on `today` for dates within the last 30 days or shifts to end on `selectedDate` for older dates
 
 #### Scenario: Keep top navigation capped at today
 - **WHEN** the user tries to advance the top navigation bar's date picker beyond today
@@ -136,7 +140,7 @@ The system SHALL display a **30-day exercise tracker** ending on the shared `sel
 
 #### Scenario: Display Add Exercise entry point in navigation
 - **WHEN** the app loads
-- **THEN** the top navigation bar displays **Add Exercise** alongside **Add Medication** and **Back up now**, and activating **Add Exercise** opens the exercise creation drawer
+- **THEN** the top navigation bar displays **Add Exercise** alongside **Add Medication**, **Restore backup**, and **Back up now**, and activating **Add Exercise** opens the exercise creation drawer
 
 ### Requirement: Local persistence and backup export
 The system SHALL persist all exercise definitions, completion logs, categories, schedule overrides, and grouping preferences strictly in browser `localStorage` through the dedicated storage layer (`src/storage/`), and MUST include them in JSON backups using schema version `3`.

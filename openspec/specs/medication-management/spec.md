@@ -54,6 +54,17 @@ The system SHALL list saved medications for selection in the tablet logging form
 - **WHEN** the user selects a medication in the logging form
 - **THEN** the system displays that medication's dosage, schedule, tablets per dose, maximum tablets per period, and period length
 
+### Requirement: Edit and delete saved medications
+The system SHALL let the user edit an existing medication's details (updating `updatedAt`) or delete a medication with inline confirmation. Editing or deleting a medication MUST preserve historical tablet dose log snapshots (`medicationName`, `dosage`).
+
+#### Scenario: Edit a saved medication
+- **WHEN** the user edits a medication's dosage, schedule, or limit and saves valid changes
+- **THEN** the updated medication persists with a refreshed ISO `updatedAt` timestamp and is used for future dose defaults and rolling-window checks
+
+#### Scenario: Delete a saved medication with confirmation
+- **WHEN** the user confirms deleting a medication
+- **THEN** the medication is removed from the dropdown while previously saved tablet dose logs remain intact in history and the 30-day tracker
+
 ### Requirement: Medications remain available on return
 The system SHALL keep saved medications available when the user returns to the app later on the same browser and device.
 

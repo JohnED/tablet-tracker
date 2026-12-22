@@ -7,15 +7,23 @@ Provide a consistent top-level navigation surface that shares a historical date 
 ## Requirements
 
 ### Requirement: Top navigation bar
-The system SHALL display a persistent top navigation bar containing the app identity, a historical date selector, an **Add Medication** button, and a **Back up now** button.
+The system SHALL display a persistent top navigation bar containing the app identity (**Pain, Tablet & Exercise Tracker**), a historical date selector, an **Add Medication** button, an **Add Exercise** button, a **Restore backup** button, a **Back up now** button, and the last recorded backup time (with a reminder that automatic downloads depend on browser settings).
 
 #### Scenario: Navigation controls are visible
 - **WHEN** the app finishes loading
-- **THEN** the top navigation bar shows the app identity, date selector, **Add Medication** button, and **Back up now** button
+- **THEN** the top navigation bar shows the app identity, date selector, **Add Medication** button, **Add Exercise** button, **Restore backup** button, **Back up now** button, and last backup status
 
 #### Scenario: Open medication creation from navigation
 - **WHEN** the user activates **Add Medication**
 - **THEN** the system opens the medication creation modal or drawer
+
+#### Scenario: Open exercise creation from navigation
+- **WHEN** the user activates **Add Exercise**
+- **THEN** the system opens the exercise creation modal or drawer
+
+#### Scenario: Open backup restore from navigation
+- **WHEN** the user activates **Restore backup**
+- **THEN** the system opens the JSON backup restore drawer
 
 #### Scenario: Trigger a manual backup from navigation
 - **WHEN** the user activates **Back up now**
@@ -41,7 +49,7 @@ The system SHALL let the user choose a historical date using previous-day, next-
 - **THEN** the system keeps the selected date at today or earlier and does not move into the future
 
 ### Requirement: Selected date stays in sync across views
-The system SHALL use one shared selected date for all date-based views. Changing the selected date MUST update the tablet log review, the 30-day tablet tracker, the pain check-in review, and the 30-day pain tracker together.
+The system SHALL use one shared selected date for all date-based views. Changing the selected date MUST update the tablet log review, the 30-day tablet tracker, the pain check-in review, the 30-day pain tracker, the exercise board, the selected day's exercise log list, and the 30-day exercise trend strip highlight together (with the exercise trend strip anchored to `today` when `selectedDate` is within the last 30 calendar days, as specified in `exercise-trend-strip`).
 
 #### Scenario: Change the selected date
 - **WHEN** the user selects a different historical date

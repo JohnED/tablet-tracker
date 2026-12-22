@@ -29,6 +29,21 @@ The system SHALL allow a user to record a tablet dose log by selecting a saved m
 - **WHEN** the user enters zero, a negative number, or a non-numeric value for actual tablets taken
 - **THEN** the system does not save the log and shows a validation message for the tablet count
 
+#### Scenario: Reject future dose timestamps
+- **WHEN** the user submits a tablet dose log whose date and time is later than the current local time
+- **THEN** the system blocks saving and shows a validation message explaining that the dose time cannot be in the future
+
+### Requirement: Edit and delete tablet dose logs
+The system SHALL let the user edit an existing tablet dose log (recording an ISO `updatedAt` timestamp and re-evaluating rolling-limit warnings) and delete a dose log with inline confirmation.
+
+#### Scenario: Edit a saved dose log
+- **WHEN** the user modifies a dose log's tablet count, timestamp, or notes and saves valid values
+- **THEN** the updated log persists with an ISO `updatedAt` timestamp and the rolling-limit warnings and 30-day tracker recalculate
+
+#### Scenario: Delete a saved dose log with confirmation
+- **WHEN** the user confirms deleting a dose log
+- **THEN** the log is removed and the rolling-limit warnings and 30-day tracker recalculate
+
 ### Requirement: User can review tablet intake history
 The system SHALL display saved tablet dose logs for the selected historical date in reverse-chronological order by entry date and time. Each displayed entry MUST show the date and time, medication name, dosage, actual tablets taken, and notes when notes were provided.
 

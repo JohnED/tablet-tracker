@@ -32,11 +32,11 @@ schema: spec-driven
 #         - Summarize the archive outcome before finishing
 
 context: |
-  - Application: Tablet and Pain Tracker web application for desktop Chrome on a Chromebook.
+  - Application: Pain, Tablet & Exercise Tracker web application for desktop Chrome on a Chromebook.
   - Stack: Vite + React + TypeScript (React, React DOM, TypeScript, Vite, and related tooling/types).
   - Architecture: Frontend-only SPA running in local browser runtime; no backend server, API, authentication, or external services.
   - Persistence (Phase 1): Browser localStorage accessed strictly through a dedicated storage abstraction layer (e.g., src/storage/) so storage can be swapped later without touching UI components.
-  - Timestamps: Every medication definition, tablet dose log, and pain check-in record MUST include ISO date and time stamps.
+  - Timestamps: Every medication definition, tablet dose log, pain check-in, exercise definition, and exercise log record MUST include ISO date and time stamps (mutable records SHOULD also record `updatedAt` when modified).
   
 rules:
   proposal:
@@ -44,4 +44,4 @@ rules:
   specs:
     - Include concrete acceptance scenarios for retrospective timestamps, rolling-window dose calculations, and pain auto-closing rules.
   tasks:
-    - Include TypeScript type-checking (tsc --noEmit) and Vite build verification in every change.
+    - Include TypeScript type-checking (tsc --noEmit), linting, automated tests, and Vite build verification in every change.

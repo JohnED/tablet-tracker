@@ -29,6 +29,21 @@ The system SHALL allow a user to record a pain check-in with a start date and ti
 - **WHEN** the user provides an end date and time earlier than the start date and time
 - **THEN** the system does not save the check-in and shows a validation message explaining that the end must be at or after the start
 
+#### Scenario: Reject future pain timestamps
+- **WHEN** the user submits a start or end date and time later than the current local time
+- **THEN** the system blocks saving and shows a validation message explaining that timestamps cannot be in the future
+
+### Requirement: Edit, close, and delete pain check-ins
+The system SHALL let the user edit an existing pain check-in (including manually setting an end time and end note to close an open check-in), recording an ISO `updatedAt` timestamp, and delete a check-in with inline confirmation.
+
+#### Scenario: Edit or close a saved check-in
+- **WHEN** the user updates a pain check-in's level, notes, start time, or end time and saves valid values
+- **THEN** the updated check-in persists with an ISO `updatedAt` timestamp and updates history and the 30-day pain tracker
+
+#### Scenario: Delete a saved check-in with confirmation
+- **WHEN** the user confirms deleting a pain check-in
+- **THEN** the check-in is removed and history and the 30-day pain tracker recalculate
+
 ### Requirement: User can review pain entry history
 The system SHALL display saved pain check-ins for the selected historical date in reverse-chronological order by start date and time. Each displayed entry MUST show the start date and time, pain level and its descriptive term, the start note when provided, the end date and time and end note when provided, and an open indicator when no end time exists.
 
