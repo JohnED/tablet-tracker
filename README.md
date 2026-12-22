@@ -4,7 +4,7 @@ A browser-only single-page app for tracking pain levels, medication/tablet intak
 
 ## What it does
 
-- **Top navigation** with a shared historical date selector (capped at today), **Add Medication**, **Add Exercise**, **Restore backup**, **Back up now**, and a visible **Last backup** timestamp.
+- **Top navigation** with a shared historical date selector (capped at today), **Add Medication**, **Add Exercise**, **Export CSV**, **Restore backup**, **Back up now**, and a visible **Last backup** timestamp.
 - **Medications** store a name, dosage, schedule, tablets per dose, maximum tablets per period, and period length in hours. Saved medications can be edited or deleted (with inline confirmation); historical tablet logs keep their saved medication name and dosage snapshots.
 - **Tablet logging** picks a saved medication, shows its dosage, defaults the actual tablets to the tablets per dose, and accepts retrospective (non-future) dates and times. A live rolling-limit warning names the medication, projected total, maximum, and period; it never blocks saving and stays visible on historical logs when exceeded. Saved dose logs can be edited (re-evaluating rolling-limit warnings live) or deleted with inline confirmation.
 - **Tablet tracker** shows daily tablet totals per medication for the 30 days ending on the selected date.
@@ -42,15 +42,20 @@ Legacy data is migrated once at startup:
 
 The original v1 keys are left untouched. The migration is idempotent: it is guarded by `ptt.migration.v2` and skips IDs that already exist in the v2 keys.
 
-## Backups and Restore
+## Backups, Restore, and Excel CSV Export
 
-A JSON backup (schema version `3`) contains the schema version, export timestamp, all medications, tablet dose logs, pain check-ins, exercises, exercise logs, exercise metadata, and the last recorded backup time. Files are named `tablet-tracker-backup-YYYY-MM-DD.json`.
+A JSON backup (schema version `4`) contains the schema version, export timestamp, browser IANA `timeZone` identifier (or `null`), all medications, tablet dose logs, pain check-ins, exercises, exercise logs, exercise metadata (including optional `updatedAt` and per-override `createdAt` ISO timestamps), and the last recorded backup time. All newly created records populate both `createdAt` and `updatedAt` consistently. Files are named `tablet-tracker-backup-YYYY-MM-DD.json`.
 
 - While the app is open, a backup is initiated automatically at 12:00 PM local time.
 - Loading the app at or after noon triggers a catch-up backup if none has been recorded since that noon.
 - The app re-checks on window focus and tab visibility changes to recover from sleep or suspended timers.
 - **Back up now** triggers a manual backup at any time. A manual backup triggered **before** noon does not suppress that day's scheduled noon backup; a manual backup triggered **at or after** noon satisfies that day's noon backup window.
-- **Restore backup** validates uploaded JSON backups (schema version `2` or `3`) before changing any data, previews record counts, and lets you choose **Merge** (recommended; keeps existing matching IDs and adds missing records) or **Replace all data** (requires explicit confirmation).
+- **Restore backup** validates uploaded JSON backups (schema version `2`, `3`, or `4`) before changing any data, previews record counts, and lets you choose **Merge** (recommended; keeps existing matching IDs and adds missing records) or **Replace all data** (requires explicit confirmation).
+- **Export CSV** offers two zero-dependency Excel-ready downloads:
+  - **Download all CSVs (.zip)** (`tablet-tracker-csv-YYYY-MM-DD.zip`) containing 7 flat tables (`daily-summary.csv`, `pain-check-ins.csv`, `tablet-dose-logs.csv`, `exercise-logs.csv`, `medications.csv`, `exercises.csv`, and `exercise-overrides.csv`).
+  - **Download daily summary (.csv)** (`tablet-tracker-daily-summary-YYYY-MM-DD.csv`) with one row per local day joining pain, tablet, and exercise metrics.
+  - Every CSV uses a UTF-8 BOM, RFC 4180 quoting, formula-injection neutralization (leading `=`, `+`, `-`, `@`, tab, or carriage return prefixed with `'`), local `YYYY-MM-DD`/`HH:MM` columns, raw UTC ISO timestamps, and `time_zone`.
+  - **Note:** `exceeded_rolling_limit` in `tablet-dose-logs.csv` evaluates against the linked medication's current limit and is left blank for legacy entries or deleted medications.
 - A failed download shows an error and does not update the last-backup time.
 
 **Limitation:** browsers may block or prompt for automatic downloads that are not tied to a user gesture. If the automatic download does not appear, use **Back up now** and allow downloads for this site. The stored "last backup" time is best-effort and reflects when the download was started, not confirmed.
