@@ -33,7 +33,11 @@ export function getExerciseTargetOnDate(exercise: Exercise, dateKey: DateKey): n
   }
 
   let match: TargetChange | undefined;
+  let earliest: TargetChange = history[0];
   for (const entry of history) {
+    if (entry.effectiveFrom < earliest.effectiveFrom) {
+      earliest = entry;
+    }
     if (entry.effectiveFrom <= dateKey) {
       if (!match || entry.effectiveFrom >= match.effectiveFrom) {
         match = entry;
@@ -41,7 +45,7 @@ export function getExerciseTargetOnDate(exercise: Exercise, dateKey: DateKey): n
     }
   }
 
-  return match ? match.targetPerDay : exercise.targetPerDay;
+  return match ? match.targetPerDay : earliest.targetPerDay;
 }
 
 export function upsertTargetHistory(
@@ -137,6 +141,9 @@ export function rescheduleOccurrence(
   }
   if (targetDate === sourceDate) {
     return { error: 'Choose a different date to move this exercise.' };
+  }
+  if (targetDate < exercise.startDate) {
+    return { error: `Cannot move before the exercise start date (${exercise.startDate}).` };
   }
   if (!isExerciseScheduledOnDate(exercise, sourceDate, overrides)) {
     return { error: 'This exercise is not scheduled on the selected date.' };

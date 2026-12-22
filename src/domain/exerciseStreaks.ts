@@ -64,7 +64,15 @@ export function calculateExerciseStreak(
 
     if (reason === 'scheduled' || reason === 'moved-in' || reason === 'bonus') {
       const target = getExerciseTargetOnDate(exercise, cursor);
-      const completed = slotsByDate.get(cursor)?.size ?? 0;
+      const daySlots = slotsByDate.get(cursor);
+      let completed = 0;
+      if (daySlots) {
+        for (const slotIndex of daySlots) {
+          if (slotIndex >= 0 && slotIndex < target) {
+            completed += 1;
+          }
+        }
+      }
 
       if (completed >= target) {
         streak += 1;

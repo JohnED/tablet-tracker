@@ -202,20 +202,25 @@ export function validateExerciseInput(input: ExerciseInput): ExerciseValidationE
   return errors;
 }
 
-export function validateExerciseLogMetrics(metrics: {
-  setsCompleted?: number;
-  repetitions?: number;
-  durationSeconds?: number;
-  restSeconds?: number;
-  completedAt?: string;
-}): ExerciseLogValidationErrors {
+export function validateExerciseLogMetrics(
+  metrics: {
+    setsCompleted?: number;
+    repetitions?: number;
+    durationSeconds?: number;
+    restSeconds?: number;
+    completedAt?: string;
+  },
+  now?: Date,
+): ExerciseLogValidationErrors {
   const errors: ExerciseLogValidationErrors = {};
 
-  if (
-    metrics.completedAt !== undefined &&
-    (metrics.completedAt.trim().length === 0 || Number.isNaN(new Date(metrics.completedAt).getTime()))
-  ) {
-    errors.completedAt = 'Enter a valid completion date and time.';
+  if (metrics.completedAt !== undefined) {
+    const parsedTime = new Date(metrics.completedAt).getTime();
+    if (metrics.completedAt.trim().length === 0 || Number.isNaN(parsedTime)) {
+      errors.completedAt = 'Enter a valid completion date and time.';
+    } else if (now && parsedTime > now.getTime()) {
+      errors.completedAt = 'Completion date and time cannot be in the future.';
+    }
   }
 
   if (

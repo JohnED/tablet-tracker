@@ -27,14 +27,19 @@ export function formatTime(isoString: string): string {
   }).format(date);
 }
 
-export function nowForDateTimeInput(): string {
-  const now = new Date();
+export function nowForDateTimeInput(now = new Date()): string {
   const year = now.getFullYear();
   const month = pad2(now.getMonth() + 1);
   const day = pad2(now.getDate());
   const hours = pad2(now.getHours());
   const minutes = pad2(now.getMinutes());
   return `${year}-${month}-${day}T${hours}:${minutes}`;
+}
+
+export function isoToDateTimeInput(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return nowForDateTimeInput();
+  return nowForDateTimeInput(date);
 }
 
 export function toLocalDateKey(value: Date | string): string {
@@ -90,4 +95,9 @@ export function formatShortDateKey(dateKey: string): string {
 
 export function isDateTimeInputValid(value: string): boolean {
   return value.trim().length > 0 && !Number.isNaN(new Date(value).getTime());
+}
+
+export function isFutureDateTime(value: string, now = new Date()): boolean {
+  if (!isDateTimeInputValid(value)) return false;
+  return new Date(value).getTime() > now.getTime();
 }
