@@ -26,22 +26,22 @@
   margin: 0;
   font-size: 1rem;
   font-weight: 700;
-  color: #163a33;
+  color: var(--accent-exercise-heading);
 }
 
 .filterSelect {
   max-width: 220px;
   padding: 0.28rem 0.5rem;
-  border: 1px solid #c8d5df;
+  border: 1px solid var(--border-input);
   border-radius: 6px;
-  background: #fff;
+  background: var(--surface);
   color: var(--text);
   font-size: 0.84rem;
 }
 
 .filterSelect:focus {
-  border-color: #4f9f8a;
-  outline: 2px solid #8bc8b8;
+  border-color: var(--focus-border);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 1px;
 }
 
@@ -91,7 +91,7 @@
 }
 
 .bar[data-level='mid'] {
-  background: #b45309;
+  background: var(--warning-strong);
 }
 
 .bar[data-level='high'] {

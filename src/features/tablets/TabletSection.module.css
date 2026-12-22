@@ -12,7 +12,7 @@
 
 .title {
   font-size: 1.25rem;
-  color: #1f3552;
+  color: var(--accent-tablet-heading);
   margin-bottom: 0.25rem;
 }
 
@@ -67,10 +67,47 @@
   background: #fff;
 }
 
+.selectRow {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.editForm {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.itemActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid #edf1f5;
+}
+
+.secondaryButton {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.45rem 0.7rem;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.secondaryButton:hover {
+  background: var(--surface-muted);
+}
+
 .input:focus,
 .select:focus,
 .textarea:focus,
-.button:focus-visible {
+.button:focus-visible,
+.secondaryButton:focus-visible {
   border-color: #5a86bb;
   outline: 2px solid #9bb9de;
   outline-offset: 1px;
@@ -123,10 +160,10 @@
 
 .warning {
   padding: 0.7rem 0.8rem;
-  border: 1px solid #f3d19b;
+  border: 1px solid var(--warning-border);
   border-radius: 10px;
-  background: #fff8ec;
-  color: #8a4b08;
+  background: var(--warning-bg);
+  color: var(--warning);
   font-size: 0.9rem;
   font-weight: 600;
 }

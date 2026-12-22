@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { groupByCategory, normalizeCategoryName } from '../../domain/exerciseCategories';
 import { describeExerciseStatus, getExerciseStatusOnDate } from '../../domain/exerciseLifecycle';
 import {
@@ -10,12 +10,7 @@ import type { ScheduleReason } from '../../domain/exerciseSchedule';
 import { calculateExerciseStreak } from '../../domain/exerciseStreaks';
 import { findLogForSlot } from '../../domain/exerciseSummary';
 import { formatWeekdaysSummary } from '../../domain/exerciseTypes';
-import type {
-  DateKey,
-  Exercise,
-  ExerciseLog,
-  ExerciseMeta,
-} from '../../domain/exerciseTypes';
+import type { DateKey, Exercise, ExerciseLog, ExerciseMeta } from '../../domain/exerciseTypes';
 import { CollapsibleDrawer } from './CollapsibleDrawer';
 import { ExerciseCard } from './ExerciseCard';
 import type { DetailedLogPayload } from './ExerciseCard';
@@ -28,6 +23,7 @@ type ExerciseBoardProps = {
   meta: ExerciseMeta;
   selectedDate: DateKey;
   today: DateKey;
+  drawerError?: string | null;
   onToggleGroupByCategory: (next: boolean) => void;
   onReorder: (sourceId: string, targetId: string) => void;
   onAddExercise: () => void;
@@ -41,10 +37,10 @@ type ExerciseBoardProps = {
   ) => void;
   onRemoveLog: (log: ExerciseLog) => void;
   onMoveOccurrence: (exercise: Exercise, targetDate: DateKey) => string | undefined;
-  onSkipOccurrence: (exercise: Exercise) => void;
+  onSkipOccurrence: (exercise: Exercise) => string | undefined;
   onRestoreOccurrence: (exercise: Exercise) => void;
   onAddBonusOccurrence: (exercise: Exercise) => void;
-  onRemoveBonusOccurrence: (exercise: Exercise) => void;
+  onRemoveBonusOccurrence: (exercise: Exercise) => string | undefined;
   onResumeExercise: (exercise: Exercise) => void;
 };
 
@@ -63,6 +59,7 @@ export function ExerciseBoard({
   meta,
   selectedDate,
   today,
+  drawerError,
   onToggleGroupByCategory,
   onReorder,
   onAddExercise,
@@ -89,6 +86,14 @@ export function ExerciseBoard({
   );
 
   const { getDragProps } = useDragReorder({ onReorder, canDrop });
+
+  const streaksById = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const exercise of exercises) {
+      map.set(exercise.id, calculateExerciseStreak(exercise, logs, meta.overrides, today));
+    }
+    return map;
+  }, [exercises, logs, meta.overrides, today]);
 
   if (exercises.length === 0) {
     return (
@@ -132,7 +137,7 @@ export function ExerciseBoard({
             findLogForSlot(logs, exercise.id, selectedDate, slotIndex),
           );
           const override = getOverride(meta.overrides, exercise.id, selectedDate);
-          const streak = calculateExerciseStreak(exercise, logs, meta.overrides, today);
+          const streak = streaksById.get(exercise.id) ?? 0;
           const prev = index > 0 ? items[index - 1].exercise : undefined;
           const next = index < items.length - 1 ? items[index + 1].exercise : undefined;
 
@@ -221,6 +226,12 @@ export function ExerciseBoard({
       )}
 
       <div className={styles.drawers}>
+        {drawerError && (
+          <p className={styles.drawerError} role="alert">
+            {drawerError}
+          </p>
+        )}
+
         <CollapsibleDrawer id="exercises-off-schedule" title="Off-schedule" count={offSchedule.length}>
           {offSchedule.length === 0 ? (
             <p className={styles.drawerEmpty}>No off-schedule exercises for this date.</p>

@@ -14,7 +14,7 @@
   padding: 0.7rem 0.9rem;
   border: none;
   background: transparent;
-  color: #1f3552;
+  color: var(--accent-tablet-heading);
   font-weight: 600;
   text-align: left;
 }
@@ -24,7 +24,7 @@
 }
 
 .toggle:focus-visible {
-  outline: 2px solid #8bc8b8;
+  outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
 }
 

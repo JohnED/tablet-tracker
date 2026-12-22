@@ -1,19 +1,21 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
+import { ConfirmInlineButton } from '../../components/ConfirmInlineButton';
 import type { PainCheckIn, PainLevel } from '../../domain/entries';
 import {
   getPainScaleEntry,
-  isPainLevel,
   PAIN_SCALE,
   sortByStartedAtDesc,
 } from '../../domain/entries';
 import { dailyPainStats, findOpenCheckInsToClose, painCheckInsForDate } from '../../domain/selectors';
+import { validatePainCheckInForm } from '../../domain/trackerValidation';
+import type { PainCheckInFormErrors } from '../../domain/trackerValidation';
 import { painCheckInRepository } from '../../storage/painCheckInRepository';
 import {
   formatDateKey,
   formatDateTime,
   formatShortDateKey,
-  isDateTimeInputValid,
+  isoToDateTimeInput,
   nowForDateTimeInput,
   toIsoString,
 } from '../../utils/dateTime';
@@ -25,85 +27,72 @@ type PainSectionProps = {
   onDataChanged: () => void;
 };
 
-type FormErrors = {
-  startedAt?: string;
-  painLevel?: string;
-  endedAt?: string;
+type EditDraft = {
+  startedAt: string;
+  painLevel: string;
+  startNote: string;
+  endedAt: string;
+  endNote: string;
 };
 
-function validate(startedAt: string, painLevel: string, endedAt: string): FormErrors {
-  const errors: FormErrors = {};
-
-  if (!startedAt.trim()) {
-    errors.startedAt = 'Start date and time is required.';
-  } else if (!isDateTimeInputValid(startedAt)) {
-    errors.startedAt = 'Enter a valid start date and time.';
-  }
-
-  if (!painLevel.trim()) {
-    errors.painLevel = 'Pain level is required.';
-  } else if (!isPainLevel(Number(painLevel))) {
-    errors.painLevel = 'Select a pain level from 1 to 10.';
-  }
-
-  if (endedAt.trim()) {
-    if (!isDateTimeInputValid(endedAt)) {
-      errors.endedAt = 'Enter a valid end date and time.';
-    } else if (
-      isDateTimeInputValid(startedAt) &&
-      new Date(endedAt).getTime() < new Date(startedAt).getTime()
-    ) {
-      errors.endedAt = 'End date and time must be at or after the start.';
-    }
-  }
-
-  return errors;
-}
-
 export function PainSection({ selectedDate, dataVersion, onDataChanged }: PainSectionProps) {
-  const [checkIns, setCheckIns] = useState<PainCheckIn[]>(() =>
-    sortByStartedAtDesc(painCheckInRepository.list()),
-  );
-  const [syncedVersion, setSyncedVersion] = useState(dataVersion);
   const [startedAt, setStartedAt] = useState(nowForDateTimeInput);
   const [painLevel, setPainLevel] = useState('');
   const [startNote, setStartNote] = useState('');
   const [endedAt, setEndedAt] = useState('');
   const [endNote, setEndNote] = useState('');
-  const [errors, setErrors] = useState<FormErrors>({});
+  const [errors, setErrors] = useState<PainCheckInFormErrors>({});
   const [submitAttempted, setSubmitAttempted] = useState(false);
 
-  if (syncedVersion !== dataVersion) {
-    setSyncedVersion(dataVersion);
-    setCheckIns(sortByStartedAtDesc(painCheckInRepository.list()));
-  }
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState<EditDraft | null>(null);
+  const [editErrors, setEditErrors] = useState<PainCheckInFormErrors>({});
+  const [editSubmitAttempted, setEditSubmitAttempted] = useState(false);
+
+  const checkIns = useMemo(() => {
+    void dataVersion;
+    return sortByStartedAtDesc(painCheckInRepository.list());
+  }, [dataVersion]);
 
   const selectedScale = painLevel.trim() ? getPainScaleEntry(Number(painLevel)) : undefined;
-  const dayCheckIns = painCheckInsForDate(checkIns, selectedDate);
-  const painStats = dailyPainStats(checkIns, selectedDate, 30);
+  const dayCheckIns = useMemo(
+    () => painCheckInsForDate(checkIns, selectedDate),
+    [checkIns, selectedDate],
+  );
+  const painStats = useMemo(
+    () => dailyPainStats(checkIns, selectedDate, 30),
+    [checkIns, selectedDate],
+  );
   const hasPainData = painStats.some((stat) => stat.count > 0);
+  const maxDateTime = nowForDateTimeInput();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitAttempted(true);
-    const nextErrors = validate(startedAt, painLevel, endedAt);
+    const nextErrors = validatePainCheckInForm({ startedAt, painLevel, endedAt }, new Date());
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
+    const nowIso = new Date().toISOString();
     const saved = painCheckInRepository.add({
       startedAt: toIsoString(startedAt),
       endedAt: endedAt.trim() ? toIsoString(endedAt) : undefined,
       painLevel: Number(painLevel) as PainLevel,
       startNote: startNote.trim() ? startNote.trim() : undefined,
       endNote: endedAt.trim() && endNote.trim() ? endNote.trim() : undefined,
-      createdAt: new Date().toISOString(),
+      createdAt: nowIso,
     });
 
-    for (const checkIn of findOpenCheckInsToClose(painCheckInRepository.list(), saved.startedAt)) {
-      painCheckInRepository.update(checkIn.id, { endedAt: saved.startedAt });
+    const toClose = findOpenCheckInsToClose(checkIns, saved.startedAt);
+    if (toClose.length > 0) {
+      painCheckInRepository.updateMany(
+        toClose.map((checkIn) => ({
+          id: checkIn.id,
+          changes: { endedAt: saved.startedAt, updatedAt: nowIso },
+        })),
+      );
     }
 
-    setCheckIns(sortByStartedAtDesc(painCheckInRepository.list()));
     setStartedAt(nowForDateTimeInput());
     setPainLevel('');
     setStartNote('');
@@ -112,6 +101,63 @@ export function PainSection({ selectedDate, dataVersion, onDataChanged }: PainSe
     setErrors({});
     setSubmitAttempted(false);
     onDataChanged();
+  }
+
+  function startEditing(checkIn: PainCheckIn) {
+    setEditingId(checkIn.id);
+    setEditDraft({
+      startedAt: isoToDateTimeInput(checkIn.startedAt),
+      painLevel: String(checkIn.painLevel),
+      startNote: checkIn.startNote ?? '',
+      endedAt: checkIn.endedAt ? isoToDateTimeInput(checkIn.endedAt) : '',
+      endNote: checkIn.endNote ?? '',
+    });
+    setEditErrors({});
+    setEditSubmitAttempted(false);
+  }
+
+  function cancelEditing() {
+    setEditingId(null);
+    setEditDraft(null);
+    setEditErrors({});
+    setEditSubmitAttempted(false);
+  }
+
+  function handleEditSubmit(event: FormEvent<HTMLFormElement>, checkIn: PainCheckIn) {
+    event.preventDefault();
+    if (!editDraft) return;
+    setEditSubmitAttempted(true);
+    const nextErrors = validatePainCheckInForm(
+      {
+        startedAt: editDraft.startedAt,
+        painLevel: editDraft.painLevel,
+        endedAt: editDraft.endedAt,
+      },
+      new Date(),
+    );
+    setEditErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
+
+    const updated = painCheckInRepository.update(checkIn.id, {
+      startedAt: toIsoString(editDraft.startedAt),
+      endedAt: editDraft.endedAt.trim() ? toIsoString(editDraft.endedAt) : undefined,
+      painLevel: Number(editDraft.painLevel) as PainLevel,
+      startNote: editDraft.startNote.trim() ? editDraft.startNote.trim() : undefined,
+      endNote:
+        editDraft.endedAt.trim() && editDraft.endNote.trim() ? editDraft.endNote.trim() : undefined,
+      updatedAt: new Date().toISOString(),
+    });
+    if (updated) {
+      cancelEditing();
+      onDataChanged();
+    }
+  }
+
+  function handleDelete(checkIn: PainCheckIn) {
+    if (painCheckInRepository.remove(checkIn.id)) {
+      if (editingId === checkIn.id) cancelEditing();
+      onDataChanged();
+    }
   }
 
   const hasErrors = submitAttempted && Object.keys(errors).length > 0;
@@ -190,6 +236,7 @@ export function PainSection({ selectedDate, dataVersion, onDataChanged }: PainSe
             id="pain-started-at"
             className={styles.input}
             type="datetime-local"
+            max={maxDateTime}
             value={startedAt}
             onChange={(event) => setStartedAt(event.target.value)}
             aria-invalid={errors.startedAt ? 'true' : 'false'}
@@ -266,6 +313,7 @@ export function PainSection({ selectedDate, dataVersion, onDataChanged }: PainSe
               id="pain-ended-at"
               className={styles.input}
               type="datetime-local"
+              max={maxDateTime}
               value={endedAt}
               onChange={(event) => setEndedAt(event.target.value)}
               aria-invalid={errors.endedAt ? 'true' : 'false'}
@@ -303,7 +351,7 @@ export function PainSection({ selectedDate, dataVersion, onDataChanged }: PainSe
       </form>
 
       <div className={styles.listHeader}>
-        <h3 className={styles.listTitle}>Selected day's check-ins</h3>
+        <h3 className={styles.listTitle}>Selected day&apos;s check-ins</h3>
         <span className={styles.count}>
           {dayCheckIns.length} {dayCheckIns.length === 1 ? 'entry' : 'entries'}
         </span>
@@ -315,33 +363,201 @@ export function PainSection({ selectedDate, dataVersion, onDataChanged }: PainSe
         <ul className={styles.list} aria-label="Pain check-in history">
           {dayCheckIns.map((checkIn) => {
             const scale = getPainScaleEntry(checkIn.painLevel);
+            const isEditing = editingId === checkIn.id && editDraft !== null;
+            const hasEditErrors = editSubmitAttempted && Object.keys(editErrors).length > 0;
+
             return (
               <li key={checkIn.id} className={styles.item}>
-                <div className={styles.itemTop}>
-                  <div>
-                    <p className={styles.itemTime}>
-                      <time dateTime={checkIn.startedAt}>{formatDateTime(checkIn.startedAt)}</time>
-                    </p>
-                    <p className={styles.term}>
-                      {checkIn.painLevel}/10 · {scale?.term ?? 'Unknown level'}
-                    </p>
-                  </div>
-                  <div className={styles.itemBadges}>
-                    {checkIn.legacy && <span className={styles.legacyBadge}>Legacy</span>}
-                    {!checkIn.endedAt && <span className={styles.openBadge}>Open</span>}
-                  </div>
-                </div>
+                {isEditing && editDraft ? (
+                  <form
+                    className={styles.editForm}
+                    onSubmit={(event) => handleEditSubmit(event, checkIn)}
+                    noValidate
+                  >
+                    {hasEditErrors && (
+                      <p className={styles.formError} role="alert">
+                        Please fix the invalid fields below.
+                      </p>
+                    )}
 
-                {checkIn.startNote && <p className={styles.notes}>{checkIn.startNote}</p>}
+                    <div className={styles.fieldRow}>
+                      <div className={styles.field}>
+                        <label className={styles.label} htmlFor={`edit-pain-start-${checkIn.id}`}>
+                          Start date and time
+                        </label>
+                        <input
+                          id={`edit-pain-start-${checkIn.id}`}
+                          className={styles.input}
+                          type="datetime-local"
+                          max={maxDateTime}
+                          value={editDraft.startedAt}
+                          aria-invalid={editErrors.startedAt ? 'true' : 'false'}
+                          aria-describedby={
+                            editErrors.startedAt ? `edit-pain-start-err-${checkIn.id}` : undefined
+                          }
+                          onChange={(event) =>
+                            setEditDraft((current) =>
+                              current ? { ...current, startedAt: event.target.value } : current,
+                            )
+                          }
+                        />
+                        {editErrors.startedAt && (
+                          <p id={`edit-pain-start-err-${checkIn.id}`} className={styles.error} role="alert">
+                            {editErrors.startedAt}
+                          </p>
+                        )}
+                      </div>
 
-                {checkIn.endedAt && (
-                  <div className={styles.endBlock}>
-                    <p className={styles.endLabel}>
-                      Ended{' '}
-                      <time dateTime={checkIn.endedAt}>{formatDateTime(checkIn.endedAt)}</time>
-                    </p>
-                    {checkIn.endNote && <p className={styles.notes}>{checkIn.endNote}</p>}
-                  </div>
+                      <div className={styles.field}>
+                        <label className={styles.label} htmlFor={`edit-pain-level-${checkIn.id}`}>
+                          Pain level (1–10)
+                        </label>
+                        <select
+                          id={`edit-pain-level-${checkIn.id}`}
+                          className={styles.select}
+                          value={editDraft.painLevel}
+                          aria-invalid={editErrors.painLevel ? 'true' : 'false'}
+                          aria-describedby={
+                            editErrors.painLevel ? `edit-pain-level-err-${checkIn.id}` : undefined
+                          }
+                          onChange={(event) =>
+                            setEditDraft((current) =>
+                              current ? { ...current, painLevel: event.target.value } : current,
+                            )
+                          }
+                        >
+                          {PAIN_SCALE.map((entry) => (
+                            <option key={entry.level} value={entry.level}>
+                              {entry.level} — {entry.term}
+                            </option>
+                          ))}
+                        </select>
+                        {editErrors.painLevel && (
+                          <p id={`edit-pain-level-err-${checkIn.id}`} className={styles.error} role="alert">
+                            {editErrors.painLevel}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className={styles.field}>
+                      <label className={styles.label} htmlFor={`edit-pain-start-note-${checkIn.id}`}>
+                        Start note
+                      </label>
+                      <textarea
+                        id={`edit-pain-start-note-${checkIn.id}`}
+                        className={styles.textarea}
+                        rows={2}
+                        value={editDraft.startNote}
+                        onChange={(event) =>
+                          setEditDraft((current) =>
+                            current ? { ...current, startNote: event.target.value } : current,
+                          )
+                        }
+                      />
+                    </div>
+
+                    <div className={styles.fieldRow}>
+                      <div className={styles.field}>
+                        <label className={styles.label} htmlFor={`edit-pain-end-${checkIn.id}`}>
+                          End date and time
+                        </label>
+                        <input
+                          id={`edit-pain-end-${checkIn.id}`}
+                          className={styles.input}
+                          type="datetime-local"
+                          max={maxDateTime}
+                          value={editDraft.endedAt}
+                          aria-invalid={editErrors.endedAt ? 'true' : 'false'}
+                          aria-describedby={
+                            editErrors.endedAt ? `edit-pain-end-err-${checkIn.id}` : undefined
+                          }
+                          onChange={(event) =>
+                            setEditDraft((current) =>
+                              current ? { ...current, endedAt: event.target.value } : current,
+                            )
+                          }
+                        />
+                        {editErrors.endedAt && (
+                          <p id={`edit-pain-end-err-${checkIn.id}`} className={styles.error} role="alert">
+                            {editErrors.endedAt}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className={styles.field}>
+                        <label className={styles.label} htmlFor={`edit-pain-end-note-${checkIn.id}`}>
+                          End note
+                        </label>
+                        <textarea
+                          id={`edit-pain-end-note-${checkIn.id}`}
+                          className={styles.textarea}
+                          rows={2}
+                          disabled={!editDraft.endedAt.trim()}
+                          value={editDraft.endNote}
+                          onChange={(event) =>
+                            setEditDraft((current) =>
+                              current ? { ...current, endNote: event.target.value } : current,
+                            )
+                          }
+                        />
+                      </div>
+                    </div>
+
+                    <div className={styles.itemActions}>
+                      <button type="button" className={styles.secondaryButton} onClick={cancelEditing}>
+                        Cancel
+                      </button>
+                      <button type="submit" className={styles.button}>
+                        Save changes
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <>
+                    <div className={styles.itemTop}>
+                      <div>
+                        <p className={styles.itemTime}>
+                          <time dateTime={checkIn.startedAt}>{formatDateTime(checkIn.startedAt)}</time>
+                        </p>
+                        <p className={styles.term}>
+                          {checkIn.painLevel}/10 · {scale?.term ?? 'Unknown level'}
+                        </p>
+                      </div>
+                      <div className={styles.itemBadges}>
+                        {checkIn.legacy && <span className={styles.legacyBadge}>Legacy</span>}
+                        {!checkIn.endedAt && <span className={styles.openBadge}>Open</span>}
+                      </div>
+                    </div>
+
+                    {checkIn.startNote && <p className={styles.notes}>{checkIn.startNote}</p>}
+
+                    {checkIn.endedAt && (
+                      <div className={styles.endBlock}>
+                        <p className={styles.endLabel}>
+                          Ended{' '}
+                          <time dateTime={checkIn.endedAt}>{formatDateTime(checkIn.endedAt)}</time>
+                        </p>
+                        {checkIn.endNote && <p className={styles.notes}>{checkIn.endNote}</p>}
+                      </div>
+                    )}
+
+                    <div className={styles.itemActions}>
+                      <button
+                        type="button"
+                        className={styles.secondaryButton}
+                        onClick={() => startEditing(checkIn)}
+                      >
+                        {checkIn.endedAt ? 'Edit' : 'Edit / Close'}
+                      </button>
+                      <ConfirmInlineButton
+                        label="Delete"
+                        ariaLabel={`Delete pain check-in from ${formatDateTime(checkIn.startedAt)}`}
+                        confirmMessage="Delete this pain check-in?"
+                        onConfirm={() => handleDelete(checkIn)}
+                      />
+                    </div>
+                  </>
                 )}
               </li>
             );

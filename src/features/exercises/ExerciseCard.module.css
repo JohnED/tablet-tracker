@@ -52,7 +52,7 @@
 .name {
   margin: 0;
   font-size: 0.98rem;
-  color: #163a33;
+  color: var(--accent-exercise-heading);
   word-break: break-word;
 }
 
@@ -128,7 +128,7 @@
 }
 
 .targetSummary {
-  color: #1f3552;
+  color: var(--accent-tablet-heading);
   font-size: 0.82rem;
   font-weight: 600;
   word-break: break-word;
@@ -236,7 +236,7 @@
 .popoverTitle {
   font-size: 0.8rem;
   font-weight: 700;
-  color: #1f3552;
+  color: var(--accent-tablet-heading);
 }
 
 .popoverRow {
@@ -268,9 +268,9 @@
   width: 100%;
   min-width: 0;
   padding: 0.38rem 0.45rem;
-  border: 1px solid #c8d5df;
+  border: 1px solid var(--border-input);
   border-radius: 6px;
-  background: #fff;
+  background: var(--surface);
   font-size: 0.82rem;
 }
 
@@ -301,8 +301,8 @@
 
 .unitActive {
   border-color: var(--primary);
-  background: #e8f3ef;
-  color: #195a4c;
+  background: var(--primary-soft);
+  color: var(--primary-text);
 }
 
 .popoverActions {

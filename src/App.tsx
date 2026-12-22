@@ -1,9 +1,10 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Medication } from './domain/entries';
 import { addCategory } from './domain/exerciseCategories';
 import { endExercise, pauseExercise, restartExercise } from './domain/exerciseLifecycle';
 import { pruneOverridesForExercise, upsertTargetHistory } from './domain/exerciseSchedule';
 import type { Exercise, ExerciseInput } from './domain/exerciseTypes';
+import { BackupRestoreDrawer } from './features/backup/BackupRestoreDrawer';
 import { useDailyBackup } from './features/backup/useDailyBackup';
 import { ExerciseDrawer } from './features/exercises/ExerciseDrawer';
 import { ExerciseSection } from './features/exercises/ExerciseSection';
@@ -15,32 +16,105 @@ import { exerciseLogRepository } from './storage/exerciseLogRepository';
 import { exerciseMetaStore } from './storage/exerciseMetaStore';
 import { exerciseRepository } from './storage/exerciseRepository';
 import { medicationRepository } from './storage/medicationRepository';
+import { getStorageIssues, subscribeStorageIssues } from './storage/storageDiagnostics';
+import type { StorageIssue } from './storage/storageDiagnostics';
 import { todayDateKey } from './utils/dateTime';
 import styles from './App.module.css';
 
+function msUntilNextMidnight(now = new Date()): number {
+  const next = new Date(now);
+  next.setHours(24, 0, 1, 0);
+  return Math.max(1000, next.getTime() - now.getTime());
+}
+
 function App() {
+  const [today, setToday] = useState(todayDateKey);
   const [selectedDate, setSelectedDate] = useState(todayDateKey);
+  const previousTodayRef = useRef(today);
   const [medications, setMedications] = useState<Medication[]>(() => medicationRepository.list());
   const [dataVersion, setDataVersion] = useState(0);
   const [medicationDrawerOpen, setMedicationDrawerOpen] = useState(false);
+  const [editingMedication, setEditingMedication] = useState<Medication | undefined>(undefined);
   const [exerciseDrawerOpen, setExerciseDrawerOpen] = useState(false);
   const [editingExercise, setEditingExercise] = useState<Exercise | undefined>(undefined);
+  const [restoreDrawerOpen, setRestoreDrawerOpen] = useState(false);
+  const [restoreNotice, setRestoreNotice] = useState<string | null>(null);
   const [categories, setCategories] = useState<string[]>(() => exerciseMetaStore.read().categories);
-  const { status, backupNow } = useDailyBackup();
-  const today = todayDateKey();
+  const [storageIssues, setStorageIssues] = useState<StorageIssue[]>(getStorageIssues);
+  const { status, lastBackupAt, backupNow, refreshLastBackupAt } = useDailyBackup();
+
+  useEffect(() => {
+    return subscribeStorageIssues(setStorageIssues);
+  }, []);
+
+  useEffect(() => {
+    let timer: number | null = null;
+
+    function syncToday() {
+      const nextToday = todayDateKey();
+      const prevToday = previousTodayRef.current;
+      if (nextToday !== prevToday) {
+        previousTodayRef.current = nextToday;
+        setToday(nextToday);
+        setSelectedDate((current) => (current === prevToday ? nextToday : current));
+      }
+    }
+
+    function scheduleMidnight() {
+      if (timer !== null) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        syncToday();
+        scheduleMidnight();
+      }, msUntilNextMidnight());
+    }
+
+    function handleVisibility() {
+      if (document.visibilityState === 'visible') {
+        syncToday();
+        scheduleMidnight();
+      }
+    }
+
+    scheduleMidnight();
+    window.addEventListener('focus', syncToday);
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      if (timer !== null) window.clearTimeout(timer);
+      window.removeEventListener('focus', syncToday);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, []);
 
   const handleDateChange = useCallback((nextDate: string) => {
     if (!nextDate) return;
     const todayKey = todayDateKey();
+    setToday(todayKey);
+    previousTodayRef.current = todayKey;
     setSelectedDate(nextDate > todayKey ? todayKey : nextDate);
   }, []);
 
   const handleAddMedication = useCallback(() => {
+    setEditingMedication(undefined);
+    setMedicationDrawerOpen(true);
+  }, []);
+
+  const handleEditMedication = useCallback((medication: Medication) => {
+    setEditingMedication(medication);
     setMedicationDrawerOpen(true);
   }, []);
 
   const handleMedicationDrawerClose = useCallback(() => {
     setMedicationDrawerOpen(false);
+    setEditingMedication(undefined);
+  }, []);
+
+  const handleDeleteMedication = useCallback((medication: Medication) => {
+    medicationRepository.remove(medication.id);
+    setMedications(medicationRepository.list());
+    setDataVersion((version) => version + 1);
+    setMedicationDrawerOpen(false);
+    setEditingMedication(undefined);
   }, []);
 
   const handleAddExercise = useCallback(() => {
@@ -68,7 +142,25 @@ function App() {
     setMedications(medicationRepository.list());
     setDataVersion((version) => version + 1);
     setMedicationDrawerOpen(false);
+    setEditingMedication(undefined);
   }, []);
+
+  const handleOpenRestore = useCallback(() => {
+    setRestoreNotice(null);
+    setRestoreDrawerOpen(true);
+  }, []);
+
+  const handleRestored = useCallback(
+    (summary: string) => {
+      setMedications(medicationRepository.list());
+      setCategories(exerciseMetaStore.read().categories);
+      refreshLastBackupAt();
+      setDataVersion((version) => version + 1);
+      setRestoreDrawerOpen(false);
+      setRestoreNotice(summary);
+    },
+    [refreshLastBackupAt],
+  );
 
   const handleAddCategory = useCallback((name: string) => {
     const meta = exerciseMetaStore.read();
@@ -186,19 +278,36 @@ function App() {
     setEditingExercise(undefined);
   }, []);
 
+  const mergedBackupStatus = restoreNotice
+    ? { kind: 'success' as const, message: restoreNotice }
+    : status;
+
   return (
     <div className={styles.app}>
       <TopNav
         selectedDate={selectedDate}
         today={today}
+        lastBackupAt={lastBackupAt}
         onDateChange={handleDateChange}
         onAddMedication={handleAddMedication}
         onAddExercise={handleAddExercise}
+        onOpenRestore={handleOpenRestore}
         onBackup={backupNow}
-        backupStatus={status}
+        backupStatus={mergedBackupStatus}
       />
 
       <main className={styles.main}>
+        {storageIssues.length > 0 && (
+          <section className={styles.storageAlert} role="alert" aria-label="Storage warnings">
+            <strong>Browser storage notice:</strong>
+            <ul>
+              {storageIssues.map((issue) => (
+                <li key={`${issue.key}:${issue.kind}`}>{issue.message}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <div className={styles.topGrid}>
           <PainSection
             selectedDate={selectedDate}
@@ -209,12 +318,14 @@ function App() {
             selectedDate={selectedDate}
             medications={medications}
             dataVersion={dataVersion}
+            onEditMedication={handleEditMedication}
             onDataChanged={handleDataChanged}
           />
         </div>
 
         <ExerciseSection
           selectedDate={selectedDate}
+          today={today}
           dataVersion={dataVersion}
           onSelectDate={handleDateChange}
           onAddExercise={handleAddExercise}
@@ -224,11 +335,20 @@ function App() {
       </main>
 
       <footer className={styles.footer}>
-        <p>Data stays in this browser. A JSON backup downloads daily at noon local time.</p>
+        <p>
+          Data stays in this browser. A JSON backup is attempted daily at noon local time (allow
+          automatic downloads for this site, or use <strong>Back up now</strong>). Last backup
+          reflects when the download started, not browser confirmation.
+        </p>
       </footer>
 
       {medicationDrawerOpen && (
-        <MedicationDrawer onClose={handleMedicationDrawerClose} onSaved={handleMedicationSaved} />
+        <MedicationDrawer
+          medication={editingMedication}
+          onClose={handleMedicationDrawerClose}
+          onSaved={handleMedicationSaved}
+          onDelete={handleDeleteMedication}
+        />
       )}
 
       {exerciseDrawerOpen && (
@@ -243,6 +363,13 @@ function App() {
           onRestart={handleRestartExercise}
           onDelete={handleDeleteExercise}
           onClose={handleExerciseDrawerClose}
+        />
+      )}
+
+      {restoreDrawerOpen && (
+        <BackupRestoreDrawer
+          onClose={() => setRestoreDrawerOpen(false)}
+          onRestored={handleRestored}
         />
       )}
     </div>

@@ -13,16 +13,16 @@
   width: 100%;
   min-width: 0;
   padding: 0.6rem 0.7rem;
-  border: 1px solid #c8d5df;
+  border: 1px solid var(--border-input);
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface);
 }
 
 .select:focus,
 .input:focus,
 .addButton:focus-visible {
-  border-color: #4f9f8a;
-  outline: 2px solid #8bc8b8;
+  border-color: var(--focus-border);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 1px;
 }
 
@@ -33,11 +33,11 @@
 
 .addButton {
   flex-shrink: 0;
-  border: 1px solid #c9e4db;
+  border: 1px solid var(--primary-border);
   border-radius: 8px;
   padding: 0.55rem 0.8rem;
-  background: #e8f3ef;
-  color: #195a4c;
+  background: var(--primary-soft);
+  color: var(--primary-text);
   font-weight: 600;
 }
 

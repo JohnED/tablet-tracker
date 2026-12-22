@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { restartExercise } from '../../domain/exerciseLifecycle';
 import {
   addBonusOccurrence,
+  getOverride,
   removeAddedOccurrence,
   reorderExercise,
   rescheduleOccurrence,
@@ -11,25 +12,18 @@ import {
 import {
   dailyExerciseSummary,
   logsForDate,
+  logsForExerciseOnDate,
 } from '../../domain/exerciseSummary';
 import {
   createLogFromExercise,
   formatExerciseTargetSummary,
   isRetrospectiveLog,
 } from '../../domain/exerciseTypes';
-import type {
-  DateKey,
-  Exercise,
-  ExerciseLog,
-  ExerciseMeta,
-} from '../../domain/exerciseTypes';
+import type { DateKey, Exercise, ExerciseLog, ExerciseMeta } from '../../domain/exerciseTypes';
 import { exerciseLogRepository } from '../../storage/exerciseLogRepository';
 import { exerciseMetaStore } from '../../storage/exerciseMetaStore';
 import { exerciseRepository } from '../../storage/exerciseRepository';
-import {
-  formatDateTime,
-  todayDateKey,
-} from '../../utils/dateTime';
+import { formatDateTime } from '../../utils/dateTime';
 import { ExerciseBoard } from './ExerciseBoard';
 import type { DetailedLogPayload } from './ExerciseCard';
 import { ExerciseTrendStrip } from './ExerciseTrendStrip';
@@ -37,6 +31,7 @@ import styles from './ExerciseSection.module.css';
 
 type ExerciseSectionProps = {
   selectedDate: DateKey;
+  today: DateKey;
   dataVersion: number;
   onSelectDate: (dateKey: DateKey) => void;
   onAddExercise: () => void;
@@ -46,32 +41,43 @@ type ExerciseSectionProps = {
 
 export function ExerciseSection({
   selectedDate,
+  today,
   dataVersion,
   onSelectDate,
   onAddExercise,
   onEditExercise,
   onDataChanged,
 }: ExerciseSectionProps) {
-  const [exercises, setExercises] = useState<Exercise[]>(() => exerciseRepository.list());
-  const [logs, setLogs] = useState<ExerciseLog[]>(() => exerciseLogRepository.list());
-  const [meta, setMeta] = useState<ExerciseMeta>(() => exerciseMetaStore.read());
-  const [syncedVersion, setSyncedVersion] = useState(dataVersion);
+  const [drawerError, setDrawerError] = useState<string | null>(null);
 
-  if (syncedVersion !== dataVersion) {
-    setSyncedVersion(dataVersion);
-    setExercises(exerciseRepository.list());
-    setLogs(exerciseLogRepository.list());
-    setMeta(exerciseMetaStore.read());
-  }
+  const exercises = useMemo(() => {
+    void dataVersion;
+    return exerciseRepository.list();
+  }, [dataVersion]);
 
-  const today = todayDateKey();
-  const daySummary = dailyExerciseSummary(exercises, logs, meta.overrides, selectedDate);
-  const dayLogs = logsForDate(logs, selectedDate);
+  const logs = useMemo(() => {
+    void dataVersion;
+    return exerciseLogRepository.list();
+  }, [dataVersion]);
+
+  const meta = useMemo(() => {
+    void dataVersion;
+    return exerciseMetaStore.read();
+  }, [dataVersion]);
+
+  const daySummary = useMemo(
+    () => dailyExerciseSummary(exercises, logs, meta.overrides, selectedDate),
+    [exercises, logs, meta.overrides, selectedDate],
+  );
+  const dayLogs = useMemo(() => logsForDate(logs, selectedDate), [logs, selectedDate]);
 
   function saveMeta(nextMeta: ExerciseMeta) {
     exerciseMetaStore.write(nextMeta);
-    setMeta(nextMeta);
     onDataChanged();
+  }
+
+  function hasLoggedSlots(exerciseId: string, dateKey: DateKey): boolean {
+    return logsForExerciseOnDate(logs, exerciseId, dateKey).length > 0;
   }
 
   function handleToggleGroupByCategory(next: boolean) {
@@ -81,19 +87,18 @@ export function ExerciseSection({
   function handleReorder(sourceId: string, targetId: string) {
     const next = reorderExercise(exercises, sourceId, targetId);
     exerciseRepository.replaceAll(next);
-    setExercises(next);
     onDataChanged();
   }
 
   function handleQuickLog(exercise: Exercise, slotIndex: number) {
-    const created = exerciseLogRepository.add(createLogFromExercise(exercise, selectedDate, slotIndex));
-    setLogs((current) => [...current, created]);
+    setDrawerError(null);
+    exerciseLogRepository.add(createLogFromExercise(exercise, selectedDate, slotIndex));
     onDataChanged();
   }
 
   function handleRemoveLog(log: ExerciseLog) {
+    setDrawerError(null);
     if (exerciseLogRepository.remove(log.id)) {
-      setLogs((current) => current.filter((item) => item.id !== log.id));
       onDataChanged();
     }
   }
@@ -104,6 +109,7 @@ export function ExerciseSection({
     payload: DetailedLogPayload,
     existingLog?: ExerciseLog,
   ) {
+    setDrawerError(null);
     const nowIso = new Date().toISOString();
     if (existingLog) {
       const updated = exerciseLogRepository.update(existingLog.id, {
@@ -117,14 +123,11 @@ export function ExerciseSection({
         notes: payload.notes,
         updatedAt: nowIso,
       });
-      if (updated) {
-        setLogs((current) => current.map((item) => (item.id === updated.id ? updated : item)));
-        onDataChanged();
-      }
+      if (updated) onDataChanged();
       return;
     }
 
-    const created = exerciseLogRepository.add(
+    exerciseLogRepository.add(
       createLogFromExercise(exercise, selectedDate, slotIndex, {
         completedAt: payload.completedAt,
         setsCompleted: payload.setsCompleted,
@@ -137,53 +140,74 @@ export function ExerciseSection({
         nowIso,
       }),
     );
-    setLogs((current) => [...current, created]);
     onDataChanged();
   }
 
   function handleMoveOccurrence(exercise: Exercise, targetDate: DateKey): string | undefined {
+    if (hasLoggedSlots(exercise.id, selectedDate)) {
+      return 'Uncheck logged slots on this date before moving the occurrence.';
+    }
     const result = rescheduleOccurrence(exercise, selectedDate, targetDate, meta.overrides);
     if (result.error || !result.overrides) {
       return result.error ?? 'Could not move this exercise.';
     }
+    setDrawerError(null);
     saveMeta({ ...meta, overrides: result.overrides });
     return undefined;
   }
 
-  function handleSkipOccurrence(exercise: Exercise) {
-    const result = skipOccurrence(exercise, selectedDate, meta.overrides);
-    if (result.overrides) {
-      saveMeta({ ...meta, overrides: result.overrides });
+  function handleSkipOccurrence(exercise: Exercise): string | undefined {
+    if (hasLoggedSlots(exercise.id, selectedDate)) {
+      return 'Uncheck logged slots on this date before skipping this exercise.';
     }
+    const result = skipOccurrence(exercise, selectedDate, meta.overrides);
+    if (result.error || !result.overrides) {
+      return result.error ?? 'Could not skip this exercise.';
+    }
+    setDrawerError(null);
+    saveMeta({ ...meta, overrides: result.overrides });
+    return undefined;
   }
 
   function handleRestoreOccurrence(exercise: Exercise) {
+    const override = getOverride(meta.overrides, exercise.id, selectedDate);
+    if (override?.kind === 'skip' && override.targetDate && hasLoggedSlots(exercise.id, override.targetDate)) {
+      setDrawerError(
+        `Uncheck logged slots on ${override.targetDate} before undoing this move.`,
+      );
+      return;
+    }
+    setDrawerError(null);
     const nextOverrides = unskipOccurrence(exercise, selectedDate, meta.overrides);
     saveMeta({ ...meta, overrides: nextOverrides });
   }
 
   function handleAddBonusOccurrence(exercise: Exercise) {
+    setDrawerError(null);
     const result = addBonusOccurrence(exercise, selectedDate, meta.overrides);
     if (result.overrides) {
       saveMeta({ ...meta, overrides: result.overrides });
     }
   }
 
-  function handleRemoveBonusOccurrence(exercise: Exercise) {
+  function handleRemoveBonusOccurrence(exercise: Exercise): string | undefined {
+    if (hasLoggedSlots(exercise.id, selectedDate)) {
+      return 'Uncheck logged slots on this date before removing this bonus.';
+    }
+    setDrawerError(null);
     const nextOverrides = removeAddedOccurrence(exercise, selectedDate, meta.overrides);
     saveMeta({ ...meta, overrides: nextOverrides });
+    return undefined;
   }
 
   function handleResumeExercise(exercise: Exercise) {
+    setDrawerError(null);
     const restarted = restartExercise(exercise, today);
     const saved = exerciseRepository.update(exercise.id, {
       inactivePeriods: restarted.inactivePeriods,
       updatedAt: restarted.updatedAt,
     });
-    if (saved) {
-      setExercises((current) => current.map((item) => (item.id === saved.id ? saved : item)));
-      onDataChanged();
-    }
+    if (saved) onDataChanged();
   }
 
   return (
@@ -221,6 +245,7 @@ export function ExerciseSection({
         meta={meta}
         selectedDate={selectedDate}
         today={today}
+        drawerError={drawerError}
         onToggleGroupByCategory={handleToggleGroupByCategory}
         onReorder={handleReorder}
         onAddExercise={onAddExercise}

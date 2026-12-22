@@ -18,7 +18,7 @@
 
 .title {
   font-size: 1.25rem;
-  color: #163a33;
+  color: var(--accent-exercise-heading);
   margin-bottom: 0.25rem;
 }
 
@@ -29,10 +29,10 @@
 
 .summaryPill {
   padding: 0.4rem 0.75rem;
-  border: 1px solid #c9e4db;
+  border: 1px solid var(--primary-border);
   border-radius: 999px;
-  background: #e8f3ef;
-  color: #195a4c;
+  background: var(--primary-soft);
+  color: var(--primary-text);
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -50,7 +50,7 @@
 
 .listTitle {
   font-size: 1rem;
-  color: #163a33;
+  color: var(--accent-exercise-heading);
 }
 
 .count {
@@ -90,7 +90,7 @@
 }
 
 .itemName {
-  color: #163a33;
+  color: var(--accent-exercise-heading);
   font-weight: 700;
 }
 
@@ -118,8 +118,8 @@
 }
 
 .slotBadge {
-  background: #e8f3ef;
-  color: #195a4c;
+  background: var(--primary-soft);
+  color: var(--primary-text);
 }
 
 .retroBadge {

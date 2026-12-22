@@ -10,6 +10,20 @@
   padding: 1rem;
 }
 
+.storageAlert {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--warning-border);
+  border-radius: 10px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-size: 0.88rem;
+}
+
+.storageAlert ul {
+  margin: 0.35rem 0 0;
+  padding-left: 1.25rem;
+}
+
 .topGrid {
   display: grid;
   gap: 1rem;
