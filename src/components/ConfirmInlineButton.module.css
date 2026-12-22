@@ -1,0 +1,76 @@
+.wrapper {
+  display: inline-flex;
+  align-items: center;
+}
+
+.deleteButton {
+  border: 1px solid var(--danger-border);
+  border-radius: 6px;
+  padding: 0.35rem 0.65rem;
+  background: var(--surface);
+  color: var(--danger);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.deleteButton:hover {
+  background: var(--danger-bg);
+}
+
+.confirmBox {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--danger-border);
+  border-radius: 8px;
+  background: var(--danger-bg);
+  width: 100%;
+}
+
+.confirmText {
+  color: var(--danger);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.confirmActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.keepButton,
+.confirmButton {
+  border-radius: 6px;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.keepButton {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+
+.keepButton:hover {
+  background: var(--surface-muted);
+}
+
+.confirmButton {
+  border: 1px solid transparent;
+  background: var(--danger);
+  color: #fff;
+}
+
+.confirmButton:hover {
+  background: var(--danger-hover);
+}
+
+.deleteButton:focus-visible,
+.keepButton:focus-visible,
+.confirmButton:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}

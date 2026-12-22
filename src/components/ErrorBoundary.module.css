@@ -1,0 +1,41 @@
+.wrapper {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.card {
+  width: min(520px, 100%);
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.title {
+  color: var(--danger);
+  font-size: 1.25rem;
+}
+
+.message {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+.button {
+  justify-self: start;
+  border: none;
+  border-radius: 8px;
+  padding: 0.65rem 1rem;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+.button:hover {
+  background: var(--primary-hover);
+}
