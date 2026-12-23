@@ -39,7 +39,7 @@ describe('exerciseLifecycle', () => {
     expect(getExerciseStatusOnDate(paused, '2026-12-22')).toBe('paused');
     expect(getExerciseStatusOnDate(paused, '2026-12-25')).toBe('paused');
     expect(getExerciseStatusOnDate(paused, '2026-12-26')).toBe('active');
-    expect(describeExerciseStatus(paused, '2026-12-22')).toBe('Paused until 2026-12-26');
+    expect(describeExerciseStatus(paused, '2026-12-22')).toBe('Paused until 26/12/2026');
   });
 
   it('rejects pause when resume date is today or earlier', () => {
@@ -60,7 +60,7 @@ describe('exerciseLifecycle', () => {
     expect(getExerciseStatusOnDate(ended, '2026-12-19')).toBe('active');
     expect(getExerciseStatusOnDate(ended, '2026-12-20')).toBe('ended');
     expect(getInactivePeriodOnDate(ended, '2026-12-25')?.kind).toBe('ended');
-    expect(describeExerciseStatus(ended, '2026-12-22')).toBe('Ended 2026-12-20');
+    expect(describeExerciseStatus(ended, '2026-12-22')).toBe('Ended 20/12/2026');
 
     const restarted = restartExercise(ended, '2026-12-22');
     expect(getExerciseStatusOnDate(restarted, '2026-12-21')).toBe('ended');

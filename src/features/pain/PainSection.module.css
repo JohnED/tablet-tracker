@@ -379,7 +379,7 @@
 
 @media (max-width: 480px) {
   .trackerRow {
-    grid-template-columns: 66px minmax(0, 1fr);
+    grid-template-columns: 84px minmax(0, 1fr);
   }
 
   .trackerValues {

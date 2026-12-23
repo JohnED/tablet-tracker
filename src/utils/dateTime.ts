@@ -1,5 +1,42 @@
+const DATE_KEY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
+const DMY_DATE_PATTERN = /^(\d{2})\/(\d{2})\/(\d{4})$/;
+const DATE_TIME_INPUT_PATTERN = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
+const DMY_DATE_TIME_PATTERN = /^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})$/;
+
 function pad2(value: number): string {
   return String(value).padStart(2, '0');
+}
+
+function pad4(value: number): string {
+  return String(value).padStart(4, '0');
+}
+
+function isValidCalendarParts(year: number, month: number, day: number): boolean {
+  if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) return false;
+  if (year < 1 || month < 1 || month > 12 || day < 1 || day > 31) return false;
+  const candidate = new Date(0);
+  candidate.setFullYear(year, month - 1, day);
+  candidate.setHours(12, 0, 0, 0);
+  return (
+    candidate.getFullYear() === year &&
+    candidate.getMonth() === month - 1 &&
+    candidate.getDate() === day
+  );
+}
+
+function isValidTimeParts(hours: number, minutes: number): boolean {
+  return (
+    Number.isInteger(hours) &&
+    Number.isInteger(minutes) &&
+    hours >= 0 &&
+    hours <= 23 &&
+    minutes >= 0 &&
+    minutes <= 59
+  );
+}
+
+function formatDmy(year: number, month: number, day: number): string {
+  return `${pad2(day)}/${pad2(month)}/${pad4(year)}`;
 }
 
 export function toIsoString(localDateTimeValue: string): string {
@@ -9,22 +46,15 @@ export function toIsoString(localDateTimeValue: string): string {
 export function formatDateTime(isoString: string): string {
   const date = new Date(isoString);
   if (Number.isNaN(date.getTime())) return isoString;
-  return new Intl.DateTimeFormat(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(date);
+  return `${formatDmy(date.getFullYear(), date.getMonth() + 1, date.getDate())} ${pad2(
+    date.getHours(),
+  )}:${pad2(date.getMinutes())}`;
 }
 
 export function formatTime(isoString: string): string {
   const date = new Date(isoString);
   if (Number.isNaN(date.getTime())) return isoString;
-  return new Intl.DateTimeFormat(undefined, {
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(date);
+  return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
 }
 
 export function nowForDateTimeInput(now = new Date()): string {
@@ -88,28 +118,63 @@ export function dateKeysEndingAt(endDateKey: string, days: number): string[] {
 }
 
 export function formatDateKey(dateKey: string): string {
-  const date = parseDateKey(dateKey);
-  if (Number.isNaN(date.getTime())) return dateKey;
-  return new Intl.DateTimeFormat(undefined, {
-    weekday: 'short',
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  }).format(date);
+  const match = DATE_KEY_PATTERN.exec(dateKey);
+  if (!match) return dateKey;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (!isValidCalendarParts(year, month, day)) return dateKey;
+  return formatDmy(year, month, day);
 }
 
 export function formatShortDateKey(dateKey: string): string {
-  const date = parseDateKey(dateKey);
-  if (Number.isNaN(date.getTime())) return dateKey;
-  return new Intl.DateTimeFormat(undefined, {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-  }).format(date);
+  return formatDateKey(dateKey);
+}
+
+export function dateTimeInputToDmy(value: string): string {
+  if (!value) return '';
+  const match = DATE_TIME_INPUT_PATTERN.exec(value);
+  if (!match) return value;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const hours = Number(match[4]);
+  const minutes = Number(match[5]);
+  if (!isValidCalendarParts(year, month, day) || !isValidTimeParts(hours, minutes)) return value;
+  return `${formatDmy(year, month, day)} ${pad2(hours)}:${pad2(minutes)}`;
+}
+
+export function parseDmyToDateKey(input: string): string | null {
+  const match = DMY_DATE_PATTERN.exec(input.trim());
+  if (!match) return null;
+  const day = Number(match[1]);
+  const month = Number(match[2]);
+  const year = Number(match[3]);
+  if (!isValidCalendarParts(year, month, day)) return null;
+  return `${pad4(year)}-${pad2(month)}-${pad2(day)}`;
+}
+
+export function parseDmyDateTimeToInput(input: string): string | null {
+  const match = DMY_DATE_TIME_PATTERN.exec(input.trim());
+  if (!match) return null;
+  const day = Number(match[1]);
+  const month = Number(match[2]);
+  const year = Number(match[3]);
+  const hours = Number(match[4]);
+  const minutes = Number(match[5]);
+  if (!isValidCalendarParts(year, month, day) || !isValidTimeParts(hours, minutes)) return null;
+  return `${pad4(year)}-${pad2(month)}-${pad2(day)}T${pad2(hours)}:${pad2(minutes)}`;
 }
 
 export function isDateTimeInputValid(value: string): boolean {
-  return value.trim().length > 0 && !Number.isNaN(new Date(value).getTime());
+  const match = DATE_TIME_INPUT_PATTERN.exec(value.trim());
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const hours = Number(match[4]);
+  const minutes = Number(match[5]);
+  return isValidCalendarParts(year, month, day) && isValidTimeParts(hours, minutes);
 }
 
 export function isFutureDateTime(value: string, now = new Date()): boolean {

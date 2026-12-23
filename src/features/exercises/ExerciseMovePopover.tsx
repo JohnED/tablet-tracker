@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { DateInput } from '../../components/DateInput';
 import type { DateKey } from '../../domain/exerciseTypes';
 import styles from './ExerciseCard.module.css';
 
@@ -39,18 +40,19 @@ export function ExerciseMovePopover({
         <label className="visually-hidden" htmlFor={inputId}>
           Target date
         </label>
-        <input
-          id={inputId}
-          className={styles.input}
-          type="date"
-          value={moveDate}
-          aria-invalid={moveError ? 'true' : 'false'}
-          aria-describedby={moveError ? errorId : undefined}
-          onChange={(event) => {
-            setMoveDate(event.target.value);
-            if (moveError) setMoveError(null);
-          }}
-        />
+        <div className={styles.moveDateWrap}>
+          <DateInput
+            id={inputId}
+            className={styles.input}
+            value={moveDate}
+            aria-invalid={moveError ? 'true' : 'false'}
+            aria-describedby={moveError ? errorId : undefined}
+            onChange={(nextValue) => {
+              setMoveDate(nextValue);
+              if (moveError) setMoveError(null);
+            }}
+          />
+        </div>
         <button type="submit" className={styles.popoverSave}>
           Move
         </button>

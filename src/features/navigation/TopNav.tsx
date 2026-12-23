@@ -1,3 +1,4 @@
+import { DateInput } from '../../components/DateInput';
 import type { BackupStatus } from '../backup/useDailyBackup';
 import { addDaysToDateKey, formatDateKey, formatDateTime } from '../../utils/dateTime';
 import styles from './TopNav.module.css';
@@ -48,14 +49,16 @@ export function TopNav({
             >
               ‹
             </button>
-            <input
-              className={styles.dateInput}
-              type="date"
-              value={selectedDate}
-              max={today}
-              onChange={(event) => onDateChange(event.target.value)}
-              aria-label="Selected date"
-            />
+            <div className={styles.dateInputWrap}>
+              <DateInput
+                className={styles.dateInput}
+                value={selectedDate}
+                max={today}
+                commitMode="on-valid"
+                onChange={onDateChange}
+                aria-label="Selected date"
+              />
+            </div>
             <button
               type="button"
               className={styles.iconButton}

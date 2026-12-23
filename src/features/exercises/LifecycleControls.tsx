@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DateInput } from '../../components/DateInput';
 import {
   describeExerciseStatus,
   getExerciseStatusOnDate,
@@ -75,13 +76,12 @@ export function LifecycleControls({
               <label className={styles.label} htmlFor="exercise-resume-date">
                 Resume on (optional)
               </label>
-              <input
+              <DateInput
                 id="exercise-resume-date"
                 className={styles.input}
-                type="date"
                 value={resumeDate}
-                onChange={(event) => {
-                  setResumeDate(event.target.value);
+                onChange={(nextValue) => {
+                  setResumeDate(nextValue);
                   if (error) setError(null);
                 }}
                 aria-invalid={error ? 'true' : 'false'}

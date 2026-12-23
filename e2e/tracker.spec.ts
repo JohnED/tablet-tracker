@@ -17,6 +17,11 @@ test.describe('Pain, Tablet & Exercise Tracker', () => {
     await expect(page.getByRole('button', { name: 'Back up now' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Next day' })).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Today' })).toBeDisabled();
+
+    const selectedDateValue = await page.getByLabel('Selected date').inputValue();
+    expect(selectedDateValue).toMatch(/^\d{2}\/\d{2}\/\d{4}$/);
+    await expect(page.getByLabel('Historical date review')).toContainText(selectedDateValue);
+    await expect(page.getByText(/Last backup: \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}/)).toBeVisible();
   });
 
   test('supports medication creation, tablet rolling-limit warning, edit, and delete', async ({ page }) => {
@@ -36,6 +41,7 @@ test.describe('Pain, Tablet & Exercise Tracker', () => {
 
     const logList = page.getByRole('list', { name: 'Tablet dose log history' });
     await expect(logList).toContainText('4 tablets');
+    await expect(logList).toContainText(/\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}/);
 
     await logList.getByRole('button', { name: 'Edit' }).click();
     await logList.getByLabel('Actual tablets').fill('2');
@@ -59,6 +65,7 @@ test.describe('Pain, Tablet & Exercise Tracker', () => {
     await list.getByRole('button', { name: 'Edit / Close' }).click();
     await list.getByLabel('Pain level (1–10)').selectOption('3');
     const startValue = await list.getByLabel('Start date and time').inputValue();
+    expect(startValue).toMatch(/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/);
     await list.getByLabel('End date and time').fill(startValue);
     await list.getByLabel('End note').fill('Resolved with rest');
     await list.getByRole('button', { name: 'Save changes' }).click();
@@ -79,7 +86,9 @@ test.describe('Pain, Tablet & Exercise Tracker', () => {
     await page.getByRole('button', { name: 'Save exercise' }).click();
 
     await page.getByRole('button', { name: 'Complete Knee Bends slot 1' }).click();
-    await expect(page.getByRole('list', { name: 'Exercise log history' })).toContainText('Knee Bends');
+    const exerciseLogList = page.getByRole('list', { name: 'Exercise log history' });
+    await expect(exerciseLogList).toContainText('Knee Bends');
+    await expect(exerciseLogList).toContainText(/\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}/);
 
     const filter = page.getByLabel('Filter 30-day exercise trend');
     await filter.selectOption({ label: 'Knee Bends' });

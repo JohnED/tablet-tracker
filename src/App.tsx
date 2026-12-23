@@ -3,6 +3,7 @@ import type { Medication } from './domain/entries';
 import { addCategory } from './domain/exerciseCategories';
 import { endExercise, pauseExercise, restartExercise } from './domain/exerciseLifecycle';
 import { pruneOverridesForExercise, upsertTargetHistory } from './domain/exerciseSchedule';
+import { isDateKey } from './domain/exerciseTypes';
 import type { Exercise, ExerciseInput } from './domain/exerciseTypes';
 import { BackupRestoreDrawer } from './features/backup/BackupRestoreDrawer';
 import { ExportCsvDrawer } from './features/backup/ExportCsvDrawer';
@@ -89,7 +90,7 @@ function App() {
   }, []);
 
   const handleDateChange = useCallback((nextDate: string) => {
-    if (!nextDate) return;
+    if (!nextDate || !isDateKey(nextDate)) return;
     const todayKey = todayDateKey();
     setToday(todayKey);
     previousTodayRef.current = todayKey;

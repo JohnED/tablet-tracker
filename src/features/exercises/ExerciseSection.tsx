@@ -23,7 +23,7 @@ import type { DateKey, Exercise, ExerciseLog, ExerciseMeta } from '../../domain/
 import { exerciseLogRepository } from '../../storage/exerciseLogRepository';
 import { exerciseMetaStore } from '../../storage/exerciseMetaStore';
 import { exerciseRepository } from '../../storage/exerciseRepository';
-import { formatDateTime } from '../../utils/dateTime';
+import { formatDateKey, formatDateTime } from '../../utils/dateTime';
 import { ExerciseBoard } from './ExerciseBoard';
 import type { DetailedLogPayload } from './ExerciseCard';
 import { ExerciseTrendStrip } from './ExerciseTrendStrip';
@@ -173,7 +173,7 @@ export function ExerciseSection({
     const override = getOverride(meta.overrides, exercise.id, selectedDate);
     if (override?.kind === 'skip' && override.targetDate && hasLoggedSlots(exercise.id, override.targetDate)) {
       setDrawerError(
-        `Uncheck logged slots on ${override.targetDate} before undoing this move.`,
+        `Uncheck logged slots on ${formatDateKey(override.targetDate)} before undoing this move.`,
       );
       return;
     }

@@ -3,6 +3,7 @@ import { isEverydayExercise } from '../../domain/exerciseSchedule';
 import type { ScheduleReason } from '../../domain/exerciseSchedule';
 import { formatExerciseTargetSummary, formatWeekdaysSummary } from '../../domain/exerciseTypes';
 import type { DateKey, DateOverride, Exercise, ExerciseLog } from '../../domain/exerciseTypes';
+import { formatDateKey } from '../../utils/dateTime';
 import { ExerciseLogPopover } from './ExerciseLogPopover';
 import type { DetailedLogPayload } from './ExerciseLogPopover';
 import { ExerciseMovePopover } from './ExerciseMovePopover';
@@ -129,7 +130,7 @@ export function ExerciseCard({
 
       <p className={styles.metaLine}>
         {reason === 'moved-in' && override?.sourceDate
-          ? `Moved from ${override.sourceDate}`
+          ? `Moved from ${formatDateKey(override.sourceDate)}`
           : formatWeekdaysSummary(exercise.weekdays)}
       </p>
 

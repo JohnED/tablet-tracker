@@ -85,16 +85,16 @@ describe('exerciseSchedule', () => {
 
     // Moving before startDate is rejected.
     const beforeStart = rescheduleOccurrence(mwfExercise, '2026-12-21', '2026-11-30', {});
-    expect(beforeStart.error).toMatch(/start date/i);
+    expect(beforeStart.error).toBe('Cannot move before the exercise start date (01/12/2026).');
   });
 
   it('rejects moving onto an already scheduled or inactive date', () => {
     const conflict = rescheduleOccurrence(mwfExercise, '2026-12-21', '2026-12-23', {});
-    expect(conflict.error).toMatch(/already scheduled/i);
+    expect(conflict.error).toBe('Already scheduled on 23/12/2026.');
 
     const paused = pauseExercise(mwfExercise, '2026-12-22', '2026-12-26').exercise!;
     const inactive = rescheduleOccurrence(paused, '2026-12-21', '2026-12-24', {});
-    expect(inactive.error).toMatch(/inactive/i);
+    expect(inactive.error).toBe('This exercise is inactive on 24/12/2026.');
   });
 
   it('skips and restores an everyday exercise', () => {

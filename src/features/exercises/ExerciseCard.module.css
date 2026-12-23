@@ -246,6 +246,11 @@
   align-items: center;
 }
 
+.moveDateWrap {
+  flex: 1 1 10.5rem;
+  min-width: 0;
+}
+
 .popoverGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -11,6 +11,7 @@ import { calculateExerciseStreak } from '../../domain/exerciseStreaks';
 import { findLogForSlot } from '../../domain/exerciseSummary';
 import { formatWeekdaysSummary } from '../../domain/exerciseTypes';
 import type { DateKey, Exercise, ExerciseLog, ExerciseMeta } from '../../domain/exerciseTypes';
+import { formatDateKey } from '../../utils/dateTime';
 import { CollapsibleDrawer } from './CollapsibleDrawer';
 import { ExerciseCard } from './ExerciseCard';
 import type { DetailedLogPayload } from './ExerciseCard';
@@ -245,9 +246,9 @@ export function ExerciseBoard({
                       <span className={styles.drawerName}>{exercise.name}</span>
                       <span className={styles.drawerMeta}>
                         {reason === 'moved-out' && override?.targetDate
-                          ? `moved to ${override.targetDate}`
+                          ? `moved to ${formatDateKey(override.targetDate)}`
                           : reason === 'not-started'
-                            ? `Starts ${exercise.startDate}`
+                            ? `Starts ${formatDateKey(exercise.startDate)}`
                             : formatWeekdaysSummary(exercise.weekdays)}
                       </span>
                     </div>

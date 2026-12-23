@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ConfirmInlineButton } from '../../components/ConfirmInlineButton';
+import { DateTimeInput } from '../../components/DateTimeInput';
 import type { PainCheckIn, PainLevel } from '../../domain/entries';
 import {
   getPainScaleEntry,
@@ -233,13 +234,12 @@ export function PainSection({ selectedDate, dataVersion, onDataChanged }: PainSe
           <label className={styles.label} htmlFor="pain-started-at">
             Start date and time <span aria-hidden="true">*</span>
           </label>
-          <input
+          <DateTimeInput
             id="pain-started-at"
             className={styles.input}
-            type="datetime-local"
             max={maxDateTime}
             value={startedAt}
-            onChange={(event) => setStartedAt(event.target.value)}
+            onChange={setStartedAt}
             aria-invalid={errors.startedAt ? 'true' : 'false'}
             aria-describedby={
               errors.startedAt ? 'pain-started-at-error pain-started-at-help' : 'pain-started-at-help'
@@ -310,13 +310,12 @@ export function PainSection({ selectedDate, dataVersion, onDataChanged }: PainSe
             <label className={styles.label} htmlFor="pain-ended-at">
               End date and time (optional)
             </label>
-            <input
+            <DateTimeInput
               id="pain-ended-at"
               className={styles.input}
-              type="datetime-local"
               max={maxDateTime}
               value={endedAt}
-              onChange={(event) => setEndedAt(event.target.value)}
+              onChange={setEndedAt}
               aria-invalid={errors.endedAt ? 'true' : 'false'}
               aria-describedby={errors.endedAt ? 'pain-ended-at-error' : undefined}
             />
@@ -386,19 +385,18 @@ export function PainSection({ selectedDate, dataVersion, onDataChanged }: PainSe
                         <label className={styles.label} htmlFor={`edit-pain-start-${checkIn.id}`}>
                           Start date and time
                         </label>
-                        <input
+                        <DateTimeInput
                           id={`edit-pain-start-${checkIn.id}`}
                           className={styles.input}
-                          type="datetime-local"
                           max={maxDateTime}
                           value={editDraft.startedAt}
                           aria-invalid={editErrors.startedAt ? 'true' : 'false'}
                           aria-describedby={
                             editErrors.startedAt ? `edit-pain-start-err-${checkIn.id}` : undefined
                           }
-                          onChange={(event) =>
+                          onChange={(nextValue) =>
                             setEditDraft((current) =>
-                              current ? { ...current, startedAt: event.target.value } : current,
+                              current ? { ...current, startedAt: nextValue } : current,
                             )
                           }
                         />
@@ -463,19 +461,18 @@ export function PainSection({ selectedDate, dataVersion, onDataChanged }: PainSe
                         <label className={styles.label} htmlFor={`edit-pain-end-${checkIn.id}`}>
                           End date and time
                         </label>
-                        <input
+                        <DateTimeInput
                           id={`edit-pain-end-${checkIn.id}`}
                           className={styles.input}
-                          type="datetime-local"
                           max={maxDateTime}
                           value={editDraft.endedAt}
                           aria-invalid={editErrors.endedAt ? 'true' : 'false'}
                           aria-describedby={
                             editErrors.endedAt ? `edit-pain-end-err-${checkIn.id}` : undefined
                           }
-                          onChange={(event) =>
+                          onChange={(nextValue) =>
                             setEditDraft((current) =>
-                              current ? { ...current, endedAt: event.target.value } : current,
+                              current ? { ...current, endedAt: nextValue } : current,
                             )
                           }
                         />

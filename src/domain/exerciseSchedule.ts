@@ -1,4 +1,4 @@
-import { parseDateKey } from '../utils/dateTime';
+import { formatDateKey, parseDateKey } from '../utils/dateTime';
 import { getExerciseStatusOnDate } from './exerciseLifecycle';
 import { belongsToExercise, exerciseEntryKey, isDateKey } from './exerciseTypes';
 import type { DateKey, DateOverride, Exercise, TargetChange } from './exerciseTypes';
@@ -144,13 +144,15 @@ export function rescheduleOccurrence(
     return { error: 'Choose a different date to move this exercise.' };
   }
   if (targetDate < exercise.startDate) {
-    return { error: `Cannot move before the exercise start date (${exercise.startDate}).` };
+    return {
+      error: `Cannot move before the exercise start date (${formatDateKey(exercise.startDate)}).`,
+    };
   }
   if (!isExerciseScheduledOnDate(exercise, sourceDate, overrides)) {
     return { error: 'This exercise is not scheduled on the selected date.' };
   }
   if (getExerciseStatusOnDate(exercise, targetDate) !== 'active') {
-    return { error: `This exercise is inactive on ${targetDate}.` };
+    return { error: `This exercise is inactive on ${formatDateKey(targetDate)}.` };
   }
 
   const targetOverride = getOverride(overrides, exercise.id, targetDate);
@@ -162,7 +164,7 @@ export function rescheduleOccurrence(
     sourceOverride?.kind === 'add' ? sourceOverride.sourceDate : undefined;
 
   if (targetIsScheduled) {
-    return { error: `Already scheduled on ${targetDate}.` };
+    return { error: `Already scheduled on ${formatDateKey(targetDate)}.` };
   }
 
   // If moving back onto the original source date of a previously moved occurrence, restore it cleanly.

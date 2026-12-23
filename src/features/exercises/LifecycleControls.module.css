@@ -65,7 +65,7 @@
   display: grid;
   gap: 0.25rem;
   flex: 1;
-  min-width: 150px;
+  min-width: 175px;
 }
 
 .label {

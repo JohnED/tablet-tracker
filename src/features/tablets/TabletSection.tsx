@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ConfirmInlineButton } from '../../components/ConfirmInlineButton';
+import { DateTimeInput } from '../../components/DateTimeInput';
 import type { Medication, TabletDoseLog } from '../../domain/entries';
 import { sortByOccurredAtDesc } from '../../domain/entries';
 import {
@@ -326,13 +327,12 @@ export function TabletSection({
             <label className={styles.label} htmlFor="tablet-occurred-at">
               Date and time <span aria-hidden="true">*</span>
             </label>
-            <input
+            <DateTimeInput
               id="tablet-occurred-at"
               className={styles.input}
-              type="datetime-local"
               max={maxDateTime}
               value={occurredAt}
-              onChange={(event) => setOccurredAt(event.target.value)}
+              onChange={setOccurredAt}
               aria-invalid={errors.occurredAt ? 'true' : 'false'}
               aria-describedby={errors.occurredAt ? 'tablet-occurred-at-error' : undefined}
             />
@@ -485,19 +485,18 @@ export function TabletSection({
                         <label className={styles.label} htmlFor={`edit-tablet-time-${log.id}`}>
                           Date and time
                         </label>
-                        <input
+                        <DateTimeInput
                           id={`edit-tablet-time-${log.id}`}
                           className={styles.input}
-                          type="datetime-local"
                           max={maxDateTime}
                           value={editDraft.occurredAt}
                           aria-invalid={editErrors.occurredAt ? 'true' : 'false'}
                           aria-describedby={
                             editErrors.occurredAt ? `edit-tablet-time-err-${log.id}` : undefined
                           }
-                          onChange={(event) =>
+                          onChange={(nextValue) =>
                             setEditDraft((current) =>
-                              current ? { ...current, occurredAt: event.target.value } : current,
+                              current ? { ...current, occurredAt: nextValue } : current,
                             )
                           }
                         />

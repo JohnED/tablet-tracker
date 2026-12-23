@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { DateTimeInput } from '../../components/DateTimeInput';
 import {
   durationInputToSeconds,
   secondsToDurationValue,
@@ -220,16 +221,15 @@ export function ExerciseLogPopover({
         <label className={styles.popoverLabel} htmlFor={`details-time-${exercise.id}`}>
           Completed date and time
         </label>
-        <input
+        <DateTimeInput
           id={`details-time-${exercise.id}`}
           className={styles.input}
-          type="datetime-local"
           max={maxDateTime}
           value={form.completedAt}
           aria-invalid={errors.completedAt ? 'true' : 'false'}
           aria-describedby={errors.completedAt ? `details-time-error-${exercise.id}` : undefined}
-          onChange={(event) =>
-            setForm((current) => ({ ...current, completedAt: event.target.value }))
+          onChange={(nextValue) =>
+            setForm((current) => ({ ...current, completedAt: nextValue }))
           }
         />
         {errors.completedAt && (

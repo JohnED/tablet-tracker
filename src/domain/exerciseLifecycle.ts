@@ -1,3 +1,4 @@
+import { formatDateKey } from '../utils/dateTime';
 import { isDateKey } from './exerciseTypes';
 import type { DateKey, Exercise, ExerciseStatus, InactivePeriod } from './exerciseTypes';
 
@@ -121,7 +122,7 @@ export function describeExerciseStatus(exercise: Exercise, dateKey: DateKey): st
   const period = getInactivePeriodOnDate(exercise, dateKey);
   if (!period) return 'Active';
   if (period.kind === 'paused') {
-    return period.endDate ? `Paused until ${period.endDate}` : 'Paused';
+    return period.endDate ? `Paused until ${formatDateKey(period.endDate)}` : 'Paused';
   }
-  return `Ended ${period.startDate}`;
+  return `Ended ${formatDateKey(period.startDate)}`;
 }

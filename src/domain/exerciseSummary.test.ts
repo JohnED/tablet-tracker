@@ -250,7 +250,7 @@ describe('exerciseSummary', () => {
         percent: null,
         level: 'empty',
       }),
-    ).toMatch(/No exercise entries$/);
+    ).toBe('22/12/2026: No exercise entries');
 
     expect(
       describeExerciseTrendDay({
@@ -262,7 +262,7 @@ describe('exerciseSummary', () => {
         percent: null,
         level: 'empty',
       }),
-    ).toMatch(/0\/3 slots · 0 sessions$/);
+    ).toBe('22/12/2026: 0/3 slots · 0 sessions');
 
     expect(
       describeExerciseTrendDay({
@@ -274,7 +274,7 @@ describe('exerciseSummary', () => {
         percent: 67,
         level: 'mid',
       }),
-    ).toMatch(/2\/3 slots \(67%\) · 2 sessions$/);
+    ).toBe('21/12/2026: 2/3 slots (67%) · 2 sessions');
 
     expect(
       describeExerciseTrendDay({
@@ -286,6 +286,6 @@ describe('exerciseSummary', () => {
         percent: 100,
         level: 'high',
       }),
-    ).toMatch(/: 1 session$/);
+    ).toBe('22/12/2026: 1 session');
   });
 });

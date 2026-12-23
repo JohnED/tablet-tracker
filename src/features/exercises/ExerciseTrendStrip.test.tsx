@@ -50,5 +50,6 @@ describe('ExerciseTrendStrip', () => {
     );
 
     expect(select).toHaveValue('all');
+    expect(screen.getByText('22/12/2026: No exercise entries')).toBeInTheDocument();
   });
 });
