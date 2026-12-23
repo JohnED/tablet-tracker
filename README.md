@@ -17,6 +17,7 @@ A browser-only single-page app for tracking pain levels, medication/tablet intak
   - Supports lifecycle controls (**Pause** with optional future resume date, **End**, **Resume**, **Restart**), inline-confirmed **Delete**, collapsible **Off-schedule**, **Paused & Ended**, and **Skipped** drawers, and simple consecutive scheduled-day streaks (`🔥 Nd`, no shields).
 - **Exercise tracker (`Last 30 days exercise`)** shows a compact horizontal 30-day strip of clickable rounded vertical bars anchored to today (shifting only when reviewing dates older than 29 days ago), color-coded by completion percentage (`>90%` green, `50–90%` amber, `<50%` red, flat grey dash when no logs match), with an inline **All exercises** / per-exercise filter dropdown and a right-aligned summary readout alongside the chronological list of that day's exercise logs.
 - The app automatically refreshes **today** across midnight and on window focus/visibility changes so long-lived tabs stay current.
+- **Date format**: User-facing dates and timestamps always display and accept numeric `DD/MM/YYYY` and 24-hour `DD/MM/YYYY HH:MM` regardless of browser locale, while stored records, JSON backups, download filenames, and CSV exports keep ISO / `YYYY-MM-DD` formats.
 
 ## Data and storage
 
