@@ -47,7 +47,7 @@ Each backup MUST be a JSON document using schema version `4` containing `schemaV
 - **THEN** the JSON has `schemaVersion: 4`, includes `timeZone`, `exportedAt`, `lastBackupAt`, every saved medication, tablet dose log, pain check-in, exercise, exercise log, and exercise metadata (including optional metadata/override timestamps when present)
 
 ### Requirement: Restore from a JSON backup
-The system SHALL allow the user to import a previously exported JSON backup (schema version `2`, `3`, or `4`), validate its structure and records before making any changes, preview the record counts, and choose between **Merge** (keeping existing records with matching IDs and adding missing ones) or **Replace** (replacing stored records after explicit confirmation).
+The system SHALL allow the user to import a previously exported JSON backup (schema version `2`, `3`, or `4`), validate its structure and records before making any changes, preview the record counts (with the exported timestamp formatted as `DD/MM/YYYY HH:MM`), and choose between **Merge** (keeping existing records with matching IDs and adding missing ones) or **Replace** (replacing stored records after explicit confirmation).
 
 #### Scenario: Reject an invalid backup file
 - **WHEN** the user uploads malformed JSON or an unsupported schema version
@@ -55,7 +55,7 @@ The system SHALL allow the user to import a previously exported JSON backup (sch
 
 #### Scenario: Restore valid backup data
 - **WHEN** the user confirms restoring a valid schema v2, v3, or v4 backup in **Merge** or **Replace** mode
-- **THEN** the system persists the validated records through `src/storage/`, refreshes all views, and displays a confirmation summary
+- **THEN** the system persists the validated records through `src/storage/`, refreshes all views, and displays a confirmation summary with the backup's export timestamp formatted as `DD/MM/YYYY HH:MM` in the preview
 
 ### Requirement: Excel-ready CSV export
 The system SHALL offer an on-demand **Export CSV** flow with a single `.zip` bundle (`tablet-tracker-csv-YYYY-MM-DD.zip`) containing 7 flat CSV tables and a standalone `daily-summary.csv` download (`tablet-tracker-daily-summary-YYYY-MM-DD.csv`). Every CSV MUST use UTF-8 BOM, RFC 4180 quoting, formula-injection escaping, local `YYYY-MM-DD`/`HH:MM` columns, raw UTC ISO timestamps, and `time_zone`.
@@ -92,8 +92,8 @@ The system SHALL name each backup file with the local backup date in the form `t
 - **THEN** it shows an error message and leaves the last recorded backup time unchanged
 
 ### Requirement: Last backup visibility
-The system SHALL display the last recorded backup timestamp in the interface (or indicate that no backup has been recorded yet) and note that automatic noon downloads depend on browser download permissions and represent when the download was initiated.
+The system SHALL display the last recorded backup timestamp in `DD/MM/YYYY HH:MM` format in the interface (or indicate that no backup has been recorded yet) and note that automatic noon downloads depend on browser download permissions and represent when the download was initiated.
 
 #### Scenario: Show last backup status
 - **WHEN** the app loads with or without a recorded backup timestamp
-- **THEN** the interface shows the last recorded backup date and time (or `"No backup recorded yet"`) along with a reminder about browser automatic-download permissions
+- **THEN** the interface shows the last recorded backup date and time in `DD/MM/YYYY HH:MM` format (or `"No backup recorded yet"`) along with a reminder about browser automatic-download permissions

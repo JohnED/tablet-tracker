@@ -7,23 +7,27 @@ Enable users to record and review pain experiences so they can track pain over t
 ## Requirements
 
 ### Requirement: User can record a pain entry
-The system SHALL allow a user to record a pain check-in with a start date and time, a pain level from 1 to 10, an optional start note, and an optional end date and time with an optional end note. The start time MUST default to the current local time. The system MUST reject saving when the start time or pain level is missing or invalid, or when the end time is earlier than the start time.
+The system SHALL allow a user to record a pain check-in with a start date and time (`DD/MM/YYYY HH:MM`), a pain level from 1 to 10, an optional start note, and an optional end date and time (`DD/MM/YYYY HH:MM`) with an optional end note. The start time MUST default to the current local time formatted as `DD/MM/YYYY HH:MM`. The system MUST reject saving when the start time or pain level is missing or invalid, or when the end time is earlier than the start time.
 
 #### Scenario: Save a valid pain entry
-- **WHEN** the user selects a pain level from 1 to 10, keeps or edits the start date and time, optionally adds a start note, and submits without an end time
+- **WHEN** the user selects a pain level from 1 to 10, keeps or edits the `DD/MM/YYYY HH:MM` start date and time, optionally adds a start note, and submits without an end time
 - **THEN** the system saves the check-in as open and shows it in the pain history for its start date
 
 #### Scenario: Record a retrospective check-in
-- **WHEN** the user replaces the autopopulated start date and time with a past date and time and submits a valid check-in
-- **THEN** the system saves the check-in with the supplied past start time
+- **WHEN** the user replaces the autopopulated start date and time with a past `DD/MM/YYYY HH:MM` value (for example, `21/12/2026 08:15`) and submits a valid check-in
+- **THEN** the system saves the check-in with the supplied past ISO `startedAt` timestamp and sets both `createdAt` and `updatedAt` to the current save time
 
 #### Scenario: Save a check-in with an end time
-- **WHEN** the user provides a valid start time, pain level, optional start note, and an end date and time at or after the start with an optional end note
+- **WHEN** the user provides a valid `DD/MM/YYYY HH:MM` start time, pain level, optional start note, and an end date and time at or after the start with an optional end note
 - **THEN** the system saves the check-in as closed with both notes and both timestamps
 
 #### Scenario: Reject an incomplete pain entry
 - **WHEN** the user attempts to submit a check-in without a start date and time or without a pain level
 - **THEN** the system does not save the check-in and shows a validation message indicating the missing information
+
+#### Scenario: Reject an invalid calendar date or time
+- **WHEN** the user enters an impossible or malformed start or end value such as `31/02/2026 09:00` or `23/12/2026 25:00`
+- **THEN** the system blocks saving and shows a validation message indicating the date and time is invalid
 
 #### Scenario: Reject an end before the start
 - **WHEN** the user provides an end date and time earlier than the start date and time
@@ -45,10 +49,10 @@ Every newly created pain check-in MUST record both `createdAt` and `updatedAt` I
 - **THEN** the auto-closed check-in preserves its original `createdAt` and updates `updatedAt` to the auto-close time
 
 ### Requirement: Edit, close, and delete pain check-ins
-The system SHALL let the user edit an existing pain check-in (including manually setting an end time and end note to close an open check-in), recording an ISO `updatedAt` timestamp, and delete a check-in with inline confirmation.
+The system SHALL let the user edit an existing pain check-in (including manually setting a `DD/MM/YYYY HH:MM` end time and end note to close an open check-in), recording an ISO `updatedAt` timestamp, and delete a check-in with inline confirmation.
 
 #### Scenario: Edit or close a saved check-in
-- **WHEN** the user updates a pain check-in's level, notes, start time, or end time and saves valid values
+- **WHEN** the user updates a pain check-in's level, notes, `DD/MM/YYYY HH:MM` start time, or `DD/MM/YYYY HH:MM` end time and saves valid values
 - **THEN** the updated check-in persists with an ISO `updatedAt` timestamp and updates history and the 30-day pain tracker
 
 #### Scenario: Delete a saved check-in with confirmation
@@ -56,15 +60,15 @@ The system SHALL let the user edit an existing pain check-in (including manually
 - **THEN** the check-in is removed and history and the 30-day pain tracker recalculate
 
 ### Requirement: User can review pain entry history
-The system SHALL display saved pain check-ins for the selected historical date in reverse-chronological order by start date and time. Each displayed entry MUST show the start date and time, pain level and its descriptive term, the start note when provided, the end date and time and end note when provided, and an open indicator when no end time exists.
+The system SHALL display saved pain check-ins for the selected historical date in reverse-chronological order by start date and time. Each displayed entry MUST show the start date and time in `DD/MM/YYYY HH:MM` format, pain level and its descriptive term, the start note when provided, the end date and time in `DD/MM/YYYY HH:MM` format and end note when provided, and an open indicator when no end time exists.
 
 #### Scenario: View saved pain entries
 - **WHEN** the user views the pain section for a selected date after check-ins have been saved
-- **THEN** the system shows only that date's check-ins in reverse-chronological order with start time, pain level and term, and any notes
+- **THEN** the system shows only that date's check-ins in reverse-chronological order with `DD/MM/YYYY HH:MM` start time, pain level and term, and any notes
 
 #### Scenario: Distinguish open and closed check-ins
 - **WHEN** the selected date contains both open and closed check-ins
-- **THEN** each open check-in shows an open indicator and each closed check-in shows its end time and any end note
+- **THEN** each open check-in shows an open indicator and each closed check-in shows its `DD/MM/YYYY HH:MM` end time and any end note
 
 #### Scenario: No pain entries saved
 - **WHEN** the user views the pain section for a selected date with no check-ins
@@ -100,8 +104,8 @@ For every pain level from 1 to 10, the system SHALL display the level's recogniz
 When a new pain check-in is saved, the system SHALL set the end time of each open check-in whose start time is earlier than the new start time and no more than 6 hours earlier to the new check-in's start time. Open check-ins more than 6 hours earlier and check-ins that already have an end time MUST remain unchanged.
 
 #### Scenario: Close a recent open check-in
-- **WHEN** the user saves a new check-in whose start time is 3 hours after an open check-in's start time
-- **THEN** the system sets the open check-in's end time to the new check-in's start time
+- **WHEN** the user saves a new check-in whose `DD/MM/YYYY HH:MM` start time is 3 hours after an open check-in's start time (for example, `22/12/2026 11:00` after `22/12/2026 08:00`)
+- **THEN** the system sets the open check-in's end time to the new check-in's start time (`22/12/2026 11:00`) and refreshes its `updatedAt` timestamp
 
 #### Scenario: Close at the 6-hour boundary
 - **WHEN** the user saves a new check-in whose start time is exactly 6 hours after an open check-in's start time
@@ -124,11 +128,11 @@ When a new pain check-in is saved, the system SHALL set the end time of each ope
 - **THEN** saving a new check-in does not change that end time or its end note
 
 ### Requirement: 30-day pain tracker
-The system SHALL display a 30-day pain tracker for the 30 calendar days ending on the selected date. For each day it MUST show the average pain level and a visually distinct marker for that day's maximum pain level. The tracker MUST update when the selected date changes and MUST show no value for days without check-ins.
+The system SHALL display a 30-day pain tracker for the 30 calendar days ending on the selected date, formatting the header end date and each row's date in `DD/MM/YYYY` format. For each day it MUST show the average pain level and a visually distinct marker for that day's maximum pain level. The tracker MUST update when the selected date changes and MUST show no value for days without check-ins.
 
 #### Scenario: Show daily average and maximum
 - **WHEN** a day in the 30-day window contains multiple check-ins with different pain levels
-- **THEN** the tracker shows that day's average pain level and a distinct marker at that day's maximum pain level
+- **THEN** the tracker labels that row in `DD/MM/YYYY` format and shows that day's average pain level and a distinct marker at that day's maximum pain level
 
 #### Scenario: Round the daily average
 - **WHEN** a day's average pain level is not a whole number
@@ -144,4 +148,4 @@ The system SHALL display a 30-day pain tracker for the 30 calendar days ending o
 
 #### Scenario: Tracker follows the selected date
 - **WHEN** the user selects a different historical date
-- **THEN** the 30-day pain window shifts to end on the newly selected date and recalculates each day's average and maximum
+- **THEN** the 30-day pain window shifts to end on the newly selected date, updates its `DD/MM/YYYY` ending label, and recalculates each day's average and maximum
